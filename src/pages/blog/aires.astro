@@ -98,16 +98,16 @@ const cases = [
       <figcaption><strong>Figure 1.</strong> Toy example. Grey walkers were killed at a resampling step (×). Blue ones survive to the target time.</figcaption>
     </figure>
     <p>
-      We run walkers, which are the main ensemble members that carry the full model state. At each
-      resampling step, every walker launches 3 short FCN3 forecasts, the score members, out to the event
-      window. The score is a peek into how the walker will look at the event time: the mean anomaly of
-      its score members. Then we clone the walkers with high scores and kill the ones with low scores,
-      and the tilt strength sets how hard we push (Figure&nbsp;1). The weights saved at each step keep
-      track of that bias, so at the end we can still get a probability under the original forecast.
-    </p>
-    <p>
-      For a cold event the sign of the anomaly is flipped before scoring, so the same schedule clones the
-      coldest walkers.
+      Walkers are the main ensemble members, run from the initial condition to the target time. At each
+      resampling step, score members (3 per walker) propagate from the walker to the target time. Based on
+      the temperature they forecast, or whatever variable we're biasing, we give each walker a score. For
+      a heat wave, hotter walkers get a higher score and colder ones a lower score. Then we clone the
+      hotter walkers and kill off the colder ones, depending on the tilt strength, which is one of the
+      hyperparameters (Figure&nbsp;1). For cold events we do the opposite: the colder walkers get the
+      higher score and get duplicated. Other extremes would follow the same process. For extreme
+      precipitation the score would be the precipitation in the time period, and for hurricanes and
+      tornadoes the maximum wind speed. The weights saved at each step keep track of that bias, so at the
+      end we can still get a probability under the original forecast.
     </p>
     <p class="tcap">Table 1. Setup, next to Lancelin et al. (2026).</p>
     <div class="table-wrap">
@@ -138,7 +138,7 @@ const cases = [
       warm weeks. The two were close. FCN3 had equal or lower CRPS on all six cases, for example 0.86 vs 0.91
       for the Pacific Northwest heat dome and 3.53 vs 4.03 for Winter Storm Uri. On the same node of eight H100 GPUs,
       a 24-member, 21-day ensemble took about 6 minutes with FCN3 against about 52 minutes with GenCast.
-      At similar skill and about a ninth of the cost, we used FCN3 for everything below.
+      FCN3 was chosen because it was about eight to nine times cheaper with similar skill.
     </p>
     <figure>
       <a href="/blog/aires/fcn3_vs_gencast_skill.png"><img src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 CRPS equal or lower on each" width="2085" height="796" loading="lazy" /></a>
@@ -249,14 +249,20 @@ const cases = [
       </table>
     </div>
     <p>
-      There were a lot of false alarms on the summer non-events, more than with direct sampling. In
-      October the cold tilt raised no false alarms but hurt CRPS, since we were biasing for cold while
-      the weeks were actually warm. But in the 240 regular cases (the 258 without the 18 cold spells), at
-      least one walker reached the observed value in every event, which is to be expected because most
-      of them weren't very extreme. On the side away from the tilt it is the opposite: in 115 of the 240
-      the observed week is outside every walker. On the 18 cold spells AI+RES has a slightly lower CRPS
-      than plain FCN3 (Figure&nbsp;6), but these were picked because they were cold, which favors a
-      forecast tilted cold. IFS and CFSv2 still have a lower CRPS than both on those cold spells.
+      We get a lot of false alarms in summer because we're biasing toward the heat, more than with
+      direct sampling. So our method doesn't work well on normal days, but it does work on extremes,
+      which is the highlight. In October the cold tilt raised no false alarms but hurt CRPS, since we
+      were biasing for cold while the weeks were actually warm. In the 240 regular cases (the 258
+      without the 18 cold spells), at least one walker reached the observed value in every event. On the
+      side away from the tilt it is the opposite: in 115 of the 240 the observed week is outside every
+      walker.
+    </p>
+    <p>
+      Against the operational models, it does better on warm events than on cold ones. On the random
+      summer weeks AI+RES alarms on 11 of 12 heat events, against 5 for IFS and 0 for CFSv2, though on
+      the daily Jul–Sep weeks IFS catches more (60 against 53 of 67). On the 18 cold spells AI+RES has a
+      slightly lower CRPS than plain FCN3 (Figure&nbsp;6), but IFS and CFSv2 have a lower CRPS than both.
+      These spells were also picked because they were cold, which favors a forecast tilted cold.
     </p>
     <figure>
       <a href="/blog/aires/hind258_crps.png"><img src="/blog/aires/hind258_crps.png" alt="Mean CRPS by case set for direct FCN3, AI+RES weighted walkers, IFS and CFSv2" width="2086" height="676" loading="lazy" /></a>
@@ -276,8 +282,8 @@ const cases = [
     </figure>
     <p>
       We also compare the maps by eye against ERA5 (Figure&nbsp;9). None of the forecast means come close
-      to the February 2021 cold. The speckle over the West in the IFS and CFSv2 maps is likely from
-      putting their coarser fields on the 0.25° grid, not real detail.
+      to the February 2021 cold. The baseline models don't use ERA5 as truth and run on a coarser grid,
+      so the detailed mountain temperatures in ERA5 cause the speckles over the western US mountains.
     </p>
     <figure>
       <a href="/blog/aires/hind_maps.png"><img src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, IFS mean, CFSv2 mean" width="2086" height="729" loading="lazy" /></a>
@@ -288,16 +294,15 @@ const cases = [
   <section>
     <h2>Limitations</h2>
     <ul>
-      <li>For normal weeks there are too many false alarms, most with AI+RES but also with plain FCN3 and IFS at the 0.5 cut.</li>
-      <li>These results are from hindcasting, with one run per case.</li>
+      <li>There are a lot of false alarms on normal weeks.</li>
+      <li>We've only looked at hindcasts, with one run per case. We haven't tested it on real forecasts yet.</li>
       <li>
-        The forecast probabilities come from FourCastNet&nbsp;3's own distribution, so they carry its
-        biases.
+        We're sampling from FourCastNet&nbsp;3's own distribution, not from the Earth's true distribution.
       </li>
       <li>
-        Right now the compute cost is high: with FCN3 as its own scorer, about 4.4 GPU-hours per case
-        against 0.6 for 64 direct members. The seven-case comparison is at equal ensemble size, not
-        equal compute, so the cost saving depends on a cheaper score model (below).
+        We tested cost at an equal ensemble size with direct sampling rather than equal compute. With FCN3
+        as its own scorer, a case costs about 4.4 GPU-hours against 0.6 for 64 direct members. Equal
+        compute is what we test next.
       </li>
     </ul>
   </section>
