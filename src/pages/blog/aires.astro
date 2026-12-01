@@ -26,21 +26,19 @@ const cases = [
     <span class="muted">TACS Lab, UC Santa Cruz · November 2026</span>
   </p>
   <p class="note">
-    A preliminary write-up ahead of a full paper, in preparation for <em>JGR: Machine Learning and
-    Computation</em>. Every case below is a single run, and the numbers are preliminary.
+    A full paper is in preparation for <em>JGR: Machine Learning and Computation</em>. Every case
+    below is a single run, so the numbers may still change.
   </p>
 
   <section>
     <h2>Abstract</h2>
     <p>
-      To see an extreme event of probability <i>p</i> with a regular ensemble forecast, you need on the
-      order of 1/<i>p</i> members, which gets expensive three weeks ahead. We test AI plus rare event
-      sampling (AI+RES), which clones ensemble members toward the extreme and keeps weights so a
-      probability can still be recovered, with FourCastNet&nbsp;3 at a 21-day lead. On seven observed
-      heat and cold extremes, 28 to 50 of 64 AI+RES walkers reach the observed temperature anomaly,
-      against 0 to 5 of 64 plain members. In a 258-case hindcast the plain FourCastNet&nbsp;3 ensemble
-      is the better everyday forecast and is level with the ECMWF IFS ensemble on regular weeks, while AI+RES gives more
-      false alarms on ordinary weeks.
+      We test AI plus rare event sampling (AI+RES) with FourCastNet&nbsp;3 at a 21-day lead. It clones
+      ensemble members toward an extreme and keeps weights, so we can still get a probability. On seven
+      observed heat and cold extremes, 28 to 50 of 64 AI+RES walkers reach the observed temperature
+      anomaly, against 0 to 5 of 64 plain members. In a 258-case hindcast of mostly normal weeks, the
+      plain FourCastNet&nbsp;3 ensemble is the better everyday forecast and is level with the ECMWF IFS
+      ensemble. AI+RES gives more false alarms on ordinary weeks.
     </p>
   </section>
 
@@ -49,10 +47,10 @@ const cases = [
     <p>
       To capture an extreme event with regular ensemble forecasting, you need on the order of 1/<i>p</i>{" "}
       ensemble members just to see an event of probability <i>p</i> once, and that gets very costly for
-      rare events in the highest percentiles. AI+RES (Lancelin et al., <em>PRL</em> 2026) samples those
-      extremes more efficiently by biasing the ensemble toward them, so the same result needs fewer
-      members. We want to see whether it can capture real extremes at a lower cost with an AI weather
-      model, and whether it holds up well enough to be put into operation.
+      rare events in the highest percentiles. AI+RES (Lancelin et al. 2026) biases the ensemble toward
+      those extremes, so fewer members are needed to reach them. We want to see whether it can capture
+      real extremes at a lower cost with an AI weather model, and whether it could be put into
+      operation.
     </p>
   </section>
 
@@ -60,26 +58,29 @@ const cases = [
     <h2>Data and models</h2>
     <ul>
       <li>
-        <strong>Observations.</strong> ERA5 at 0.25° gives the initial conditions and the observed
+        <strong>Observations.</strong> ERA5 (Hersbach et al. 2020) at 0.25° gives the initial conditions and the observed
         anomalies. Anomalies are taken against the 1990 to 2019 ERA5 climatology.
       </li>
       <li>
-        <strong>Model.</strong> FourCastNet&nbsp;3 (FCN3), a probabilistic global model at 0.25° with a
-        6-hour step, trained on ERA5 from 1980 to 2016. Every event here is after its training period,
-        although 2018 to 2021 was its validation period, which includes the Pacific Northwest heat dome
-        and Winter Storm Uri. Its forecasts are driven by a noise input, so
-        two clones of one state separate on their own.
+        <strong>Model.</strong> FourCastNet&nbsp;3 (FCN3; Bonev et al. 2025), a probabilistic global
+        model at 0.25° with a 6-hour step, trained on ERA5 from 1980 to 2016. Every event here is after
+        its training period. Three of them fall in its 2018 to 2021 validation period: the Southwest heat
+        wave, the Pacific Northwest heat dome and Winter Storm Uri. A noise input drives its forecasts,
+        so two clones of one state separate on their own.
       </li>
       <li>
-        <strong>Earlier model.</strong> GenCast (Price et al. 2025), used in the comparison below.
+        <strong>Comparison model.</strong> GenCast (Price et al. 2025), compared with FCN3 below.
       </li>
       <li>
         <strong>Baselines.</strong> The ECMWF IFS extended-range ensemble (51 or 101 members, from the
-        S2S database) and a 16-member lagged NCEP CFSv2 ensemble, initialized on the same dates. Both
-        are coarser than FCN3 (1.5° and about 0.94°) and are used without bias correction.
+        S2S database, Vitart et al. 2017) and a 16-member lagged NCEP CFSv2 ensemble (Saha et al. 2014),
+        initialized on the same dates. For 50 of the random cases there was no IFS run on that date, so
+        we use the run from 1 to 3 days earlier. Both are coarser than FCN3 (1.5° and about 0.94°) and
+        are used without bias correction.
       </li>
       <li>
         <strong>Target.</strong> The 6-day mean 2&nbsp;m temperature anomaly over the event's region box
+        in the contiguous US (CONUS)
         (13 twelve-hourly frames, from 6 days before the peak to the peak), initialized 21 days before
         the peak. The observed ERA5 value is averaged over the same 13 frames.
       </li>
@@ -97,12 +98,12 @@ const cases = [
       <figcaption><strong>Figure 1.</strong> Toy example. Grey walkers were killed at a resampling step (×). Blue ones survive to the target time.</figcaption>
     </figure>
     <p>
-      We run walkers, which are the main ensemble members that carry the full model state, and scorers,
-      which we use at resampling steps to bias the walkers toward the extreme we are aiming for. The
-      score is a peek into how the walker will look at the event time, and based on that we assign it a
-      value. Then, given some hyperparameters like the tilt strength, we choose how many walkers to clone
-      and kill (Figure&nbsp;1). Weights saved at each resampling step keep track of that bias, so a
-      probability under the original forecast can still be recovered at the end.
+      We run walkers, which are the main ensemble members that carry the full model state. At each
+      resampling step, every walker launches 3 short FCN3 forecasts, the score members, out to the event
+      window. The score is a peek into how the walker will look at the event time: the mean anomaly of
+      its score members. Then we clone the walkers with high scores and kill the ones with low scores,
+      and the tilt strength sets how hard we push (Figure&nbsp;1). The weights saved at each step keep
+      track of that bias, so at the end we can still get a probability under the original forecast.
     </p>
     <p>
       For a cold event the sign of the anomaly is flipped before scoring, so the same schedule clones the
@@ -118,7 +119,7 @@ const cases = [
           <tr><td>Walker model</td><td>PlaSim (physics model)</td><td>FCN3, 0.25°</td></tr>
           <tr><td>Score model</td><td>Emulator trained on PlaSim</td><td>FCN3, same weights</td></tr>
           <tr><td>Walkers</td><td>400</td><td>64</td></tr>
-          <tr><td>Score ensemble size</td><td>100</td><td>3</td></tr>
+          <tr><td>Score members per walker</td><td>100</td><td>3</td></tr>
           <tr><td>Resampling days</td><td>every 5 days</td><td>6, 9, 12, 15</td></tr>
           <tr><td>Tilt strength</td><td>1.6, 1.8, 2.0</td><td>1.0, 1.4, 1.8, 2.0</td></tr>
           <tr><td>Target</td><td>Return periods in a stationary climate</td><td>One forecast at 21-day lead</td></tr>
@@ -133,14 +134,15 @@ const cases = [
     <h3>Choosing the model: GenCast vs FourCastNet&nbsp;3</h3>
     <p>
       Before AI+RES we compared GenCast and FCN3 at a 21-day lead on six cases, with 24 members each at
-      0.25°. The two were close. FCN3 had equal or lower CRPS on all six cases, for example 0.86 vs 0.91
-      for the Pacific Northwest heat dome and 3.53 vs 4.03 for Winter Storm Uri. On the same 8-GPU node,
+      0.25°. The cases were the Pacific Northwest heat dome, Hurricane Ian, Winter Storm Uri and three
+      warm weeks. The two were close. FCN3 had equal or lower CRPS on all six cases, for example 0.86 vs 0.91
+      for the Pacific Northwest heat dome and 3.53 vs 4.03 for Winter Storm Uri. On the same node of eight H100 GPUs,
       a 24-member, 21-day ensemble took about 6 minutes with FCN3 against about 52 minutes with GenCast.
       At similar skill and about a ninth of the cost, we used FCN3 for everything below.
     </p>
     <figure>
-      <a href="/blog/aires/fcn3_vs_gencast_skill.png"><img src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 equal or lower on each" width="2085" height="796" loading="lazy" /></a>
-      <figcaption><strong>Figure 2.</strong> GenCast (orange) and FCN3 (green) at 21-day lead, 0.25°, 24 members. (a) CRPS, (b) RMSE of the ensemble mean. Lower is better. Units follow each event's variable, so bars compare within an event, not across events.</figcaption>
+      <a href="/blog/aires/fcn3_vs_gencast_skill.png"><img src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 CRPS equal or lower on each" width="2085" height="796" loading="lazy" /></a>
+      <figcaption><strong>Figure 2.</strong> GenCast (orange) and FCN3 (green) at 21-day lead, 0.25°, 24 members. (a) CRPS, (b) RMSE of the ensemble mean. Lower is better. Units follow each event's variable, so compare bars within one event.</figcaption>
     </figure>
 
     <h3>Seven observed extremes</h3>
@@ -149,11 +151,13 @@ const cases = [
       21-day lead. The baseline is direct sampling: 64 plain FCN3 members from the same initial state. A
       member reaches the event when its anomaly is at or beyond the ERA5 value on the event's side.
     </p>
-    <p class="tcap">Table 2. Members (of 64) reaching the observed ERA5 anomaly. Percentile ranks the observed
-          anomaly against the 1959 to 2022 ERA5 record for the same region and season, with the return
-          period from a GEV fit. AI+RES <i>P</i> is the weighted probability of reaching the observed value,
-          with the effective sample size of the final weights (of 64). Direct <i>P</i> is the reached
-          fraction with its 95% Wilson interval. Anomalies in K.</p>
+    <p class="tcap">Table 2. Members (of 64) reaching the observed ERA5 anomaly. Percentile is the rank of the
+          observed anomaly in the 1959 to 2022 ERA5 record for the same region and season, with the
+          return period from a generalized extreme value (GEV) fit. AI+RES <i>P</i> is the weighted
+          probability of reaching the observed value, with the Kish effective sample size (ESS) of the
+          final weights (of 64). Direct <i>P</i> is the reached fraction with its 95% Wilson interval.
+          The control checks the sampler on an ordinary week, and its AI+RES <i>P</i> is n/a because all
+          64 walkers reach it. Anomalies in K.</p>
     <div class="table-wrap">
       <table class="num">
         <thead>
@@ -175,7 +179,9 @@ const cases = [
       The seven extremes show the behavior at the tails of the distribution, which is what the algorithm
       is intended for. The AI+RES walkers reach all seven observed values, while the direct ensemble
       misses two of them, Winter Storm Elliott and the South Central heat dome. In the mild control week
-      both reach it easily.
+      both reach it easily. The walker counts show that the sampler can reach the event, not how likely
+      it is. Cloning piles walkers near the event, and the 64 final walkers come from only 12 to 15 of
+      the starting ones. The probability is the weighted <i>P</i> column.
     </p>
 
     <h3>Two cases up close</h3>
@@ -188,32 +194,38 @@ const cases = [
       <figcaption><strong>Figure 5.</strong> Event-week 2&nbsp;m temperature anomaly: ERA5, the AI+RES walker mean and weighted mean, and the direct mean. The box is the target region.</figcaption>
     </figure>
     <p>
-      For the Pacific Northwest heat dome, the walker mean puts the heat where ERA5 has it, while the
-      direct mean is a weak, spread-out warm anomaly.
+      For the Pacific Northwest heat dome, the walker mean puts the heat where ERA5 has it, and the
+      direct mean is a weak, spread-out warm anomaly. For Elliott the walker mean has the cold over the
+      northern Plains like ERA5. We steered the walkers toward these boxes, so this shows that they make
+      a realistic pattern, not that the model predicted where the event would be. The weighted means are
+      much weaker, since they undo the steering.
     </p>
 
     <h3>Probabilities</h3>
     <p>
       The weights saved at each resampling step turn the walkers back into a probability under the
-      original forecast, one that reaches further into the tail than direct sampling could
-      (Figure&nbsp;4). Where the direct ensemble has no member past the observed value, AI+RES still gives
-      a probability. These probabilities rest on a few effective walkers and one run per case, so they
-      are rough for now.
+      original forecast (Table&nbsp;2). Where the direct ensemble has no member past the observed value,
+      AI+RES still gives a probability. These probabilities rest on a few effective walkers and one run
+      per case. In a first check against large direct ensembles, the one-run estimate was 22 to 37% too
+      low for the Pacific Northwest heat dome and 130 to 200% too high for the South Central heat dome.
     </p>
 
     <h3>A 258-case hindcast</h3>
     <p>
       The seven extremes were picked by hand. To see how the method does on normal weeks, we ran a
       258-case hindcast at a 21-day lead: 120 consecutive peak dates from 7 July to 3 November 2026, 120
-      random dates from 2018 on in summer and winter, and 18 cold spells from 2017 on, since the random
-      winter dates had only 3 cold events. Most of these weeks are normal or mild. An event is a week
-      above the 90th percentile (heat) or below the 10th (cold) of 1993 to 2022. The tilt is set by the
+      random dates from 2018 on in summer and winter, and 18 observed cold weeks from 2017 to 2025 in
+      all seasons, since the random winter dates had only 3 cold events. Most of these weeks are normal
+      or mild. Here an event is a CONUS-mean anomaly above the 90th percentile (heat) or below the 10th
+      (cold) of 1993 to 2022 for that time of year. Summer 2026 ran warm, so most of the daily Jul–Sep
+      weeks count as events. The tilt is set by the
       calendar, heat from April to September and cold from October to March, and the 18 cold spells are
       tilted cold.
     </p>
     <p>
       Each run gives two forecasts. The direct forecast is the 192 score members launched at day 6,
-      before any cloning, so it is a plain FCN3 ensemble. The AI+RES forecast is the final walkers with
+      before any cloning, so it is a plain FCN3 ensemble. These runs saved only each walker's score mean
+      and spread, so the direct probability is estimated from them, not counted. The AI+RES forecast is the final walkers with
       their weights. An alarm is an event probability of at least 0.5.
     </p>
     <p class="tcap">Table 3. Alarms by case set at 21-day lead. CFSv2 is missing some cases.</p>
@@ -239,10 +251,12 @@ const cases = [
     <p>
       There were a lot of false alarms on the summer non-events, more than with direct sampling. In
       October the cold tilt raised no false alarms but hurt CRPS, since we were biasing for cold while
-      the weeks were actually warm. But
-      the walkers reached every event in the 240 cases, which is to be expected because most of them
-      weren't very extreme, and on the 18 cold spells AI+RES beats plain FCN3 (Figure&nbsp;6). IFS and
-      CFSv2 still do better than both on those cold spells.
+      the weeks were actually warm. But in the 240 regular cases (the 258 without the 18 cold spells), at
+      least one walker reached the observed value in every event, which is to be expected because most
+      of them weren't very extreme. On the side away from the tilt it is the opposite: in 115 of the 240
+      the observed week is outside every walker. On the 18 cold spells AI+RES has a slightly lower CRPS
+      than plain FCN3 (Figure&nbsp;6), but these were picked because they were cold, which favors a
+      forecast tilted cold. IFS and CFSv2 still have a lower CRPS than both on those cold spells.
     </p>
     <figure>
       <a href="/blog/aires/hind258_crps.png"><img src="/blog/aires/hind258_crps.png" alt="Mean CRPS by case set for direct FCN3, AI+RES weighted walkers, IFS and CFSv2" width="2086" height="676" loading="lazy" /></a>
@@ -254,26 +268,27 @@ const cases = [
     </p>
     <figure>
       <a href="/blog/aires/hind258_roc.png"><img src="/blog/aires/hind258_roc.png" alt="ROC curves for three case sets, with AUC for direct FCN3, AI+RES, IFS and CFSv2" width="2086" height="750" loading="lazy" /></a>
-      <figcaption><strong>Figure 7.</strong> ROC curves for the three sets with both events and non-events, with the area under each curve. Dotted is chance.</figcaption>
+      <figcaption><strong>Figure 7.</strong> ROC curves for the three sets with both events and non-events, with the area under each curve. Dotted is chance. Panel c has only 3 events.</figcaption>
     </figure>
     <figure>
       <a href="/blog/aires/hind_spatial_acc.png"><img src="/blog/aires/hind_spatial_acc.png" alt="Spatial ACC with ERA5 by case set for direct FCN3, AI+RES, IFS and CFSv2" width="2086" height="646" loading="lazy" /></a>
-      <figcaption><strong>Figure 8.</strong> Spatial anomaly correlation with ERA5 of the week-3 temperature map over the US, 231 of the 240 cases. Bars are 90% bootstrap intervals.</figcaption>
+      <figcaption><strong>Figure 8.</strong> Spatial anomaly correlation with ERA5 of the week-3 temperature map over the US, 231 of the 240 regular cases, the ones where all four systems have data. Bars are 90% bootstrap intervals.</figcaption>
     </figure>
     <p>
-      IFS and CFSv2 are our baselines, but ERA5 is the ground truth, so we also compare the maps by eye
-      (Figure&nbsp;9). They are coarser models, so we don't get to see as much detail.
+      We also compare the maps by eye against ERA5 (Figure&nbsp;9). None of the forecast means come close
+      to the February 2021 cold. The speckle over the West in the IFS and CFSv2 maps is likely from
+      putting their coarser fields on the 0.25° grid, not real detail.
     </p>
     <figure>
       <a href="/blog/aires/hind_maps.png"><img src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, IFS mean, CFSv2 mean" width="2086" height="729" loading="lazy" /></a>
-      <figcaption><strong>Figure 9.</strong> Week-3 2&nbsp;m temperature anomaly for a heat week and a cold week, each initialized 21 days earlier, against the 1990 to 2019 climatology.</figcaption>
+      <figcaption><strong>Figure 9.</strong> Week-3 2&nbsp;m temperature anomaly for a heat week in July 2022 and Winter Storm Uri in February 2021, each initialized 21 days earlier, against the 1990 to 2019 climatology.</figcaption>
     </figure>
   </section>
 
   <section>
     <h2>Limitations</h2>
     <ul>
-      <li>For normal weeks there are too many false alarms.</li>
+      <li>For normal weeks there are too many false alarms, most with AI+RES but also with plain FCN3 and IFS at the 0.5 cut.</li>
       <li>These results are from hindcasting, with one run per case.</li>
       <li>
         The forecast probabilities come from FourCastNet&nbsp;3's own distribution, so they carry its
@@ -281,7 +296,8 @@ const cases = [
       </li>
       <li>
         Right now the compute cost is high: with FCN3 as its own scorer, about 4.4 GPU-hours per case
-        against 0.6 for 64 direct members.
+        against 0.6 for 64 direct members. The seven-case comparison is at equal ensemble size, not
+        equal compute, so the cost saving depends on a cheaper score model (below).
       </li>
     </ul>
   </section>
@@ -290,8 +306,7 @@ const cases = [
     <h2>Ongoing work</h2>
     <ul>
       <li>
-        Comparing against more S2S models with open data, which may be a better baseline than IFS and
-        CFSv2 alone.
+        Comparing against more S2S models with open data.
       </li>
       <li>Large direct ensembles and repeated runs per case, to measure the error of the probabilities.</li>
       <li>A score for weekly precipitation. Four precipitation events are set up but not yet run.</li>
@@ -313,7 +328,7 @@ const cases = [
     <ol>
       <li>Bonev, B., et al. (2025). FourCastNet 3: A geometric approach to probabilistic machine-learning weather forecasting at scale. <a href="https://arxiv.org/abs/2507.12144">arXiv:2507.12144</a>.</li>
       <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em>, 146(730), 1999–2049. <a href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>.</li>
-      <li>Lancelin, A., Wikner, A., Dubus, L., Le Priol, C., Abbot, D. S., Bouchet, F., Hassanzadeh, P., &amp; Weare, J. (2026). AI-boosted rare event sampling to characterize extreme weather. <em>Physical Review Letters</em>. <a href="https://arxiv.org/abs/2510.27066">arXiv:2510.27066</a>.</li>
+      <li>Lancelin, A., Wikner, A., Dubus, L., Le Priol, C., Abbot, D. S., Bouchet, F., Hassanzadeh, P., &amp; Weare, J. (2026). AI-boosted rare event sampling to characterize extreme weather. <em>Physical Review Letters</em>. <a href="https://doi.org/10.1103/b1gc-9c2q">doi:10.1103/b1gc-9c2q</a>.</li>
       <li>Price, I., et al. (2025). Probabilistic weather forecasting with machine learning. <em>Nature</em>, 637, 84–90. <a href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a>.</li>
       <li>Saha, S., et al. (2014). The NCEP Climate Forecast System version 2. <em>Journal of Climate</em>, 27(6), 2185–2208. <a href="https://doi.org/10.1175/JCLI-D-12-00823.1">doi:10.1175/JCLI-D-12-00823.1</a>.</li>
       <li>Vitart, F., et al. (2017). The Subseasonal to Seasonal (S2S) Prediction Project database. <em>Bulletin of the American Meteorological Society</em>, 98(1), 163–173. <a href="https://doi.org/10.1175/BAMS-D-16-0017.1">doi:10.1175/BAMS-D-16-0017.1</a>.</li>
