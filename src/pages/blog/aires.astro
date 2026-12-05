@@ -33,8 +33,7 @@ const cases = [
   <section>
     <h2>Abstract</h2>
     <p>
-      We test AI plus rare event sampling (AI+RES) with FourCastNet&nbsp;3 at a 21-day lead. It clones
-      ensemble members toward an extreme and keeps weights, so we can still get a probability. On seven
+      We test AI plus rare event sampling (AI+RES) with FourCastNet&nbsp;3 at a 21-day lead. We nudge ensemble members to our selected extremes and keep weights, so we can still get a probability. On seven
       observed heat and cold extremes, 28 to 50 of 64 AI+RES walkers reach the observed temperature
       anomaly, against 0 to 5 of 64 plain members. In a 258-case hindcast of mostly normal weeks, the
       plain FourCastNet&nbsp;3 ensemble is the better everyday forecast and is level with the ECMWF IFS
@@ -138,7 +137,8 @@ const cases = [
       warm weeks. The two were close. FCN3 had equal or lower CRPS on all six cases, for example 0.86 vs 0.91
       for the Pacific Northwest heat dome and 3.53 vs 4.03 for Winter Storm Uri. On the same node of eight H100 GPUs,
       a 24-member, 21-day ensemble took about 6 minutes with FCN3 against about 52 minutes with GenCast.
-      FCN3 was chosen because it was about eight to nine times cheaper with similar skill.
+      FourCastNet&nbsp;3 was chosen because it has about the same skill as GenCast and is about nine times
+      cheaper.
     </p>
     <figure>
       <a href="/blog/aires/fcn3_vs_gencast_skill.png"><img src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 CRPS equal or lower on each" width="2085" height="796" loading="lazy" /></a>
@@ -176,51 +176,46 @@ const cases = [
       <figcaption><strong>Figure 3.</strong> Final anomaly at 21-day lead for the seven extremes (a to g) and the control (h): direct members (grey), AI+RES walkers unweighted (blue) and weighted (dashed orange), and ERA5 (dashed black).</figcaption>
     </figure>
     <p>
-      The seven extremes show the behavior at the tails of the distribution, which is what the algorithm
-      is intended for. The AI+RES walkers reach all seven observed values, while the direct ensemble
-      misses two of them, Winter Storm Elliott and the South Central heat dome. In the mild control week
-      both reach it easily. The walker counts show that the sampler can reach the event, not how likely
-      it is. Cloning piles walkers near the event, and the 64 final walkers come from only 12 to 15 of
-      the starting ones. The probability is the weighted <i>P</i> column.
+      AI+RES reaches the observed anomaly on all seven extremes, and direct sampling has some misses,
+      Winter Storm Elliott and the South Central heat dome. In the mild control week both reach it
+      easily.
     </p>
 
     <h3>Two cases up close</h3>
     <figure>
-      <a href="/blog/aires/trajectories.png"><img src="/blog/aires/trajectories.png" alt="Walker trajectories over 21 days for the PNW heat dome and Winter Storm Elliott, with killed branches in grey and surviving lineages in color, plus final-anomaly densities and member values" width="1426" height="904" loading="lazy" /></a>
-      <figcaption><strong>Figure 4.</strong> PNW heat dome and Winter Storm Elliott: walker trajectories (left), density of the final anomaly (middle) and each member's value (right).</figcaption>
+      <a href="/blog/aires/trajectories.png"><img src="/blog/aires/trajectories.png" alt="Walker trajectories over 21 days for the PNW heat dome and Winter Storm Elliott, with killed branches in grey, surviving lineages in color and the 64 direct members dotted, plus final-anomaly densities and member values" width="1509" height="904" loading="lazy" /></a>
+      <figcaption><strong>Figure 4.</strong> PNW heat dome and Winter Storm Elliott: walker trajectories with the 64 direct members dotted (left), density of the final anomaly (middle) and each member's value (right). All lines are 24-hour running means.</figcaption>
     </figure>
     <figure>
       <a href="/blog/aires/maps.png"><img src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
       <figcaption><strong>Figure 5.</strong> Event-week 2&nbsp;m temperature anomaly: ERA5, the AI+RES walker mean and weighted mean, and the direct mean. The box is the target region.</figcaption>
     </figure>
     <p>
-      For the Pacific Northwest heat dome, the walker mean puts the heat where ERA5 has it, and the
-      direct mean is a weak, spread-out warm anomaly. For Elliott the walker mean has the cold over the
-      northern Plains like ERA5. We steered the walkers toward these boxes, so this shows that they make
-      a realistic pattern, not that the model predicted where the event would be. The weighted means are
-      much weaker, since they undo the steering.
+      The AI+RES walker mean looks closer to the extreme because it was biased toward the tails. When we
+      apply the weights to reconstruct the actual probabilities, the map is a lot more mellowed out and
+      lower in magnitude. The direct sampling mean just looks like it converged to the conditional mean
+      after taking the ensemble mean. But the weighted AI+RES mean still has a similar pattern to the
+      actual event.
     </p>
 
     <h3>Probabilities</h3>
     <p>
       The weights saved at each resampling step turn the walkers back into a probability under the
-      original forecast (Table&nbsp;2). Where the direct ensemble has no member past the observed value,
-      AI+RES still gives a probability. These probabilities rest on a few effective walkers and one run
+      original forecast (Table&nbsp;2). For the events direct sampling does not reach, it has a probability of 0 for the observed anomaly, while AI+RES still assigns a probability. These probabilities rest on a few effective walkers and one run
       per case. In a first check against large direct ensembles, the one-run estimate was 22 to 37% too
       low for the Pacific Northwest heat dome and 130 to 200% too high for the South Central heat dome.
     </p>
 
     <h3>A 258-case hindcast</h3>
     <p>
-      The seven extremes were picked by hand. To see how the method does on normal weeks, we ran a
-      258-case hindcast at a 21-day lead: 120 consecutive peak dates from 7 July to 3 November 2026, 120
-      random dates from 2018 on in summer and winter, and 18 observed cold weeks from 2017 to 2025 in
-      all seasons, since the random winter dates had only 3 cold events. Most of these weeks are normal
+      The seven extremes are cherry-picked to showcase the skill on the most extreme events. We ran a 258-case hindcast to see how the method does operationally and on normal weeks, all at a 21-day lead. 120 cases are consecutive days, with peaks from
+      7 July to 3 November 2026, which is kind of an operational test. The ones from October on were
+      steered cold and the rest were steered warm. Another 120 are random days from 2018 on, 60 in summer
+      steered warm and 60 in winter steered cold. There were not enough cold events in the random winter
+      dates, so we added 18 more cold weeks from 2017 to 2025, also steered cold. Most of these weeks are normal
       or mild. Here an event is a CONUS-mean anomaly above the 90th percentile (heat) or below the 10th
       (cold) of 1993 to 2022 for that time of year. Summer 2026 ran warm, so most of the daily Jul–Sep
-      weeks count as events. The tilt is set by the
-      calendar, heat from April to September and cold from October to March, and the 18 cold spells are
-      tilted cold.
+      weeks count as events.
     </p>
     <p>
       Each run gives two forecasts. The direct forecast is the 192 score members launched at day 6,
@@ -269,8 +264,10 @@ const cases = [
       <figcaption><strong>Figure 6.</strong> Mean CRPS by case set, lower is better. No model is bias-corrected; n marks the sets where CFSv2 is missing cases.</figcaption>
     </figure>
     <p>
-      For everyday forecasts the direct ensemble is better than AI+RES. On the 240 regular cases it is
-      level with IFS and mostly ahead of CFSv2 (Figures&nbsp;6 to 8).
+      On the 240 regular cases AI+RES does worse than IFS, and the base FCN3 model is better on regular
+      days (Figures&nbsp;6 to 8). So AI+RES by itself is not an operationally ready model for everyday
+      use. It steers to the extremes, so it only does well if there is an extreme. Operational use would
+      need more work.
     </p>
     <figure>
       <a href="/blog/aires/hind258_roc.png"><img src="/blog/aires/hind258_roc.png" alt="ROC curves for three case sets with AUC for direct FCN3, AI+RES, IFS and CFSv2, and hit rate against probability cut for the 18 cold spells" width="2060" height="1366" loading="lazy" /></a>
@@ -286,8 +283,8 @@ const cases = [
       so the detailed mountain temperatures in ERA5 cause the speckles over the western US mountains.
     </p>
     <figure>
-      <a href="/blog/aires/hind_maps.png"><img src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, IFS mean, CFSv2 mean" width="2086" height="729" loading="lazy" /></a>
-      <figcaption><strong>Figure 9.</strong> Week-3 2&nbsp;m temperature anomaly for a heat week in July 2022 and Winter Storm Uri in February 2021, each initialized 21 days earlier, against the 1990 to 2019 climatology.</figcaption>
+      <a href="/blog/aires/hind_maps.png"><img src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, weighted AI+RES mean, IFS mean, CFSv2 mean" width="2087" height="621" loading="lazy" /></a>
+      <figcaption><strong>Figure 9.</strong> Week-3 2&nbsp;m temperature anomaly for a heat week in July 2022 and Winter Storm Uri in February 2021, each initialized 21 days earlier, against the 1990 to 2019 climatology. The AI+RES map is the weighted mean of the 64 final walkers.</figcaption>
     </figure>
   </section>
 
@@ -340,9 +337,57 @@ const cases = [
     </ol>
   </section>
 
+
+  <dialog id="lightbox" aria-label="Expanded figure">
+    <img alt="" />
+  </dialog>
+  <script>
+    const box = document.getElementById("lightbox") as HTMLDialogElement;
+    const big = box.querySelector("img") as HTMLImageElement;
+    document.querySelectorAll<HTMLAnchorElement>("figure > a").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || !box.showModal) return;
+        e.preventDefault();
+        const img = a.querySelector("img");
+        big.src = a.href;
+        big.alt = img?.alt ?? "";
+        box.showModal();
+      });
+    });
+    box.addEventListener("click", () => box.close());
+  </script>
 </Base>
 
 <style>
+  #lightbox {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: 16px;
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+  #lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #lightbox::backdrop {
+    background: rgb(0 0 0 / 0.78);
+  }
+  #lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+  }
+  figure > a {
+    cursor: zoom-in;
+  }
   .back {
     margin-bottom: 28px;
   }
