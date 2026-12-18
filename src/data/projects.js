@@ -1,6 +1,6 @@
 // Public projects only (every link must open for a logged-out visitor). The S2S research code is a
 // private lab repo, so that work lives under Research on the home page, not here.
-// Wording mirrors the resume source (~/Documents/Job Search/generator/base.js); update both together.
+// Wording mirrors the private resume source data; update both together.
 export const projects = [
   {
     title: "Council of Sumer",
