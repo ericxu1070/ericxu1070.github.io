@@ -4,7 +4,7 @@ import { coursework } from "../data/coursework.js";
 
 // Plain-text summary for LLM agents (llmstxt.org); linked only from <head>, so readers never see it.
 // Hand-written sections mirror public/resume.pdf and public/cv.pdf, which some agents cannot read.
-// Their source is ~/Documents/Job Search/generator/base.js; update both together.
+// Their source is the private resume data; update both together.
 export function GET() {
   const lines = [
     "# Eric Xu",
