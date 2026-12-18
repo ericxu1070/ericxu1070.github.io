@@ -7,7 +7,7 @@ Personal academic homepage (Astro 7, static) for ericxu1070.github.io, with a bl
 - `src/pages/index.astro`: main page. `blog.astro`, `blog/aires.astro`: blog.
 - `src/pages/llms.txt.js`: generates `/llms.txt`.
 - `src/layouts/Base.astro`: shared head and site styles.
-- `src/data/{projects,papers,coursework}.js`: lists rendered on the main page. A project entry takes `title`, `year`, `description`, optional `links: [{ label, url }]`.
+- `src/data/{projects,papers,coursework}.js`: lists rendered on the main page. A project entry takes `title`, `year`, `description`, and a required `links: [{ label, url }]` (may be empty).
 - `public/`: static files served as-is (`resume.pdf`, `cv.pdf`, `me.jpg`, favicons, `og.png`, `robots.txt`).
 - `astro.config.mjs`: site URL and integrations (sitemap).
 

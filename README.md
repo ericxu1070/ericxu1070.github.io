@@ -36,7 +36,7 @@ public/
 ### Editing content
 
 - **Text sections** (bio, research, education, teaching, skills) are plain HTML in `src/pages/index.astro`; papers and coursework come from `src/data/papers.js` and `src/data/coursework.js`.
-- **Projects**: add an entry to `src/data/projects.js` with `title`, `year`, `description`, and an optional `links` array of `{ label, url }` objects.
+- **Projects**: add an entry to `src/data/projects.js` with `title`, `year`, `description`, and a `links` array of `{ label, url }` objects (required, may be empty).
 - **Photo**: drop a square-ish image at `public/me.jpg`. The header picks it up at build time; without it, the header is text only.
 
 ---
