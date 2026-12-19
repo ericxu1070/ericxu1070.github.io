@@ -27,7 +27,7 @@ export const projects = [
     summary:
       "converged sooner on mouse ENCODE data when we started with weights learned from human DNA. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch.",
     description:
-      "Fine-tunes the human-trained DeepSEA genomic sequence model on mouse ENCODE data. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch. Fine-tuning also beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865).",
+      "We fine-tuned DeepSEA on mouse ENCODE data using weights learned from human DNA. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch. Fine-tuning also beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865).",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/DeepSEA-Transfer-Learning" }],
   },
   {
