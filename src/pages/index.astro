@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import fs from "node:fs";
 import Base from "../layouts/Base.astro";
 import { projects } from "../data/projects.js";
@@ -30,7 +31,6 @@ const person = {
   sameAs: ["https://github.com/ericxu1070", "https://linkedin.com/in/exu06"],
 };
 const website = { "@context": "https://schema.org", "@type": "WebSite", name: "Eric Xu", url: Astro.site };
-const lastUpdated = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
 ---
 
 <Base
@@ -39,41 +39,49 @@ const lastUpdated = new Date().toLocaleDateString("en-US", { month: "long", year
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(website)} />
-  <header class="intro">
-    {hasPhoto && <img class="photo" src="/me.jpg" alt="Eric Xu" width="160" height="160" />}
+  <header>
     <div>
       <h1>Eric Xu</h1>
-      <p class="tagline">
-        Machine learning for forecasting rare weather extremes weeks ahead, and the GPU pipelines that run it.
-      </p>
-      <p class="contact">
-        M.S. student, Scientific Computing and <span class="nowrap">Applied Mathematics</span><br />
-        UC Santa Cruz, expected June 2027
-      </p>
-      <p class="links">
-        <a class="nowrap" href="mailto:ericxu1070@gmail.com">ericxu1070@gmail.com</a><br />
-        <a class="nowrap" href="https://github.com/ericxu1070">GitHub</a> ·{" "}
-        <a class="nowrap" href="https://linkedin.com/in/exu06">LinkedIn</a> ·{" "}
-        <a class="nowrap" href="/resume.pdf">Resume (PDF)</a> ·{" "}
-        <a class="nowrap" href="/cv.pdf">CV (PDF)</a> ·{" "}
-        <a class="nowrap" href="/blog/">Blog</a>
-      </p>
+      <p>Machine learning for weather and climate, and high-performance computing.</p>
+      <p>I'm an M.S. student in Scientific Computing and Applied Mathematics at UC Santa Cruz (expected June 2027). I work with my advisor, Prof. Ashesh Chattopadhyay, in the TACS Lab.</p>
+      <p>At Vayuh.ai, I work part time using machine learning to forecast extreme weather.</p>
+      <nav aria-label="Documents and profiles">
+        <a target="_blank" rel="noopener" href="/resume.pdf">Resume</a>
+        <a target="_blank" rel="noopener" href="/cv.pdf">CV</a>
+        <a target="_blank" rel="noopener" href="https://github.com/ericxu1070">GitHub</a>
+        <a target="_blank" rel="noopener" href="https://linkedin.com/in/exu06">LinkedIn</a>
+        <a href="/blog/">Blog</a>
+      </nav>
     </div>
+    {hasPhoto && (
+      <a class="portrait" href="/me.jpg" aria-label="Enlarge portrait of Eric Xu">
+        <img src="/me.jpg" alt="Eric Xu" width="204" height="204" />
+      </a>
+    )}
   </header>
 
   <section>
-    <h2>Brief bio</h2>
-    <p>
-      In the TACS Lab at UC Santa Cruz, advised by Prof. Ashesh Chattopadhyay, I adapt rare-event sampling to
-      ensembles of AI weather models, to forecast heat waves and cold outbreaks 3 to 4 weeks ahead. As a part-time
-      ML researcher at Vayuh.ai, I make those ensembles cheaper to run on GPUs. I am an M.S. student in Scientific
-      Computing and Applied Mathematics at UC Santa Cruz (Plan I thesis, expected June 2027), after a B.S. in
-      Applied Mathematics there in 2026 with Highest Honors in the Major.
-    </p>
-    <p>
-      I am applying to PhD programs for Fall 2027 and to machine learning and quantitative research roles starting
-      in 2027.
-    </p>
+    <h2>Research and experience</h2>
+    <div class="research">
+      <h3><a href="/blog/aires/">AI+RES: sampling subseasonal weather extremes with an AI weather model</a></h3>
+      <p class="muted">With Moein Darman and Ashesh Chattopadhyay<br />
+        Working paper, November 2026 · Not peer reviewed</p>
+      <p>We tested FourCastNet 3 on seven past heat waves and cold outbreaks. For each event, we ran two forecasts three weeks in advance, one with direct sampling and one with <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.27066">rare-event sampling</a>.</p>
+      <figure>
+        <a href="/blog/aires/maps.png">
+          <img data-plot src="/blog/aires/maps.png" width="1400" height="490" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
+        </a>
+        <figcaption>Temperature anomalies during the 2021 Pacific Northwest heat dome (top) and Winter Storm Elliott in 2022 (bottom). Boxes mark the target regions.</figcaption>
+      </figure>
+      <p>Across the seven events, 28 to 50 of 64 AI+RES simulations reached the observed temperature anomaly, compared with 0 to 5 of 64 direct simulations. In a separate test of 258 mostly ordinary weeks, AI+RES raised more false alarms.</p>
+
+      <p>At TACS, we run these forecasts on H100 GPUs and NCAR Derecho and check them against ERA5 reanalysis.</p>
+    </div>
+
+    <h3>Vayuh.ai</h3>
+    <p class="muted">Part-time ML researcher · July 2026 to present</p>
+    <p>I work on a production pipeline for subseasonal extreme weather forecasts, three to four weeks ahead. I benchmark weather models and optimize inference with custom Triton kernels.</p>
+    <p>Across 42 cases, median GPU time for the sampling loop fell from 33.5 to 1.23 H100-hours per case.</p>
   </section>
 
   {papers.length > 0 && (
@@ -85,7 +93,7 @@ const lastUpdated = new Date().toLocaleDateString("en-US", { month: "long", year
             <strong>{p.title}</strong><br />
             {p.authors}<br />
             <em>{p.venue}</em>, {p.year}
-            {p.links?.map((l) => <> [<a href={l.url}>{l.label}</a>]</>)}
+            {p.links?.map((l) => <> [<a target="_blank" rel="noopener" href={l.url}>{l.label}</a>]</>)}
           </li>
         ))}
       </ul>
@@ -93,95 +101,48 @@ const lastUpdated = new Date().toLocaleDateString("en-US", { month: "long", year
   )}
 
   <section>
-    <h2>Research</h2>
-    <ul>
-      <li>
-        <strong>Undergraduate and Graduate Researcher, TACS Lab</strong> <span class="muted nowrap">(Sep 2025 – present)</span><br />
-        Adapting the AI+RES rare-event sampling algorithm
-        (<a href="https://arxiv.org/abs/2510.27066">Lancelin et al., 2025</a>) to weather forecasts 3 to 4 weeks
-        ahead. The method clones and prunes ensembles of AI weather models (FourCastNet 3, GenCast) by forecast
-        score to oversample rare heat waves and cold outbreaks. Built the batch pipeline (JAX, PyTorch; Slurm on
-        H100 nodes, PBS on NCAR Derecho) that launches ensembles weeks before past US extremes and backtests them
-        against historical observations (ERA5). The code is a private lab repository.
-      </li>
-      <li>
-        <strong>ML Researcher (part-time), Vayuh.ai</strong> <span class="muted nowrap">(Jul 2026 – present)</span><br />
-        Put the AI+RES rare-event sampling algorithm into production for extreme-weather forecasts 3 to 4 weeks
-        ahead. Benchmarked GenCast, FourCastNet 3, and SFNO in different ensemble configurations on NVIDIA H100 and
-        RTX PRO 6000 GPUs and cut compute per forecast case about 27x (<span class="nowrap">33.5 to 1.23 H100-hours</span>).
-        Optimized model inference for the ensemble runs, including custom Triton GPU kernels for FourCastNet 3.
-      </li>
-    </ul>
-    <p class="muted">
-      Interests: scientific machine learning, data assimilation, rare-event sampling, machine learning for weather
-      and climate, dynamical systems.
-    </p>
-  </section>
-
-  <section>
-    <h2>Projects</h2>
-    <ul>
-      {projects.map((p) => (
-        <li>
-          <strong>{p.title}</strong> <span class="muted nowrap">({p.year})</span>
-          {p.links.map((l) => <>{" "}<span class="nowrap">[<a href={l.url}>{l.label}</a>]</span></>)}
-          <br />
-          {p.description}
-        </li>
-      ))}
-    </ul>
+    <h2>Selected projects</h2>
+    {projects.map((project) => (
+      <article>
+        {project.figure && (
+          <a href={project.figure.image.src}>
+            <Image data-plot={project.figure.plot} src={project.figure.image} alt={project.figure.alt} width={640} quality={90} />
+          </a>
+        )}
+        <div>
+          <h3>{project.title}</h3>
+          <p>{project.paper && <><a target="_blank" rel="noopener" href={project.paper.url}>{project.paper.label}</a>{" "}</>}{project.summary}</p>
+          <div class="muted">{project.year} {project.links.map((link) => <a target="_blank" rel="noopener" href={link.url}>{link.label}</a>)}</div>
+        </div>
+      </article>
+    ))}
   </section>
 
   <section>
     <h2>Education</h2>
-    <ul>
-      <li>
-        <strong>M.S. Scientific Computing and Applied Mathematics</strong>, UC Santa Cruz{" "}
-        <span class="muted nowrap">(expected June 2027)</span><br />
-        Plan I (thesis). Advisor: Prof. Ashesh Chattopadhyay.
-      </li>
-      <li>
-        <strong>B.S. Applied Mathematics</strong>, UC Santa Cruz <span class="muted nowrap">(2024 – 2026)</span><br />
-        Highest Honors in the Major. GPA 3.77 / 4.00. Dean's Honors, 4 quarters.
-      </li>
-    </ul>
-    <p>
-      Relevant coursework: Scientific Machine Learning (AM 261), Applied Dynamical Systems (AM 224), Numerical
-      Linear Algebra (AM 213A, in progress), GPU Programming (AM 148), Probability and Statistics (CSE 107),
-      Classical and Bayesian Inference (STAT 132), Financial Mathematics (MATH 114).
-    </p>
+    <p><strong>M.S. in Scientific Computing and Applied Mathematics</strong><br />
+      UC Santa Cruz, expected June 2027. Plan I thesis with Ashesh Chattopadhyay.</p>
+    <p><strong>B.S. in Applied Mathematics</strong><br />
+      UC Santa Cruz, 2024–2026. Highest Honors in the Major. GPA 3.77/4.00. Dean's Honors for four quarters.</p>
   </section>
 
   <section>
     <h2>Teaching</h2>
-    <ul>
-      <li>
-        <strong>Teaching Assistant</strong>, Baskin School of Engineering <span class="muted nowrap">(Fall 2026)</span><br />
-        AM 20 Ordinary Differential Equations for Engineers; AM 11A Mathematical Methods for Economists I. Weekly
-        discussion sections and office hours.
-      </li>
-      <li>
-        <strong>Tutor and Reader</strong>, Baskin School of Engineering <span class="muted nowrap">(Fall 2025 – Spring 2026)</span><br />
-        AM 10 Mathematical Methods I (Linear Algebra), 3 consecutive quarters. Reader for CSE 16 Applied
-        Discrete Mathematics; tutor for MATH 19B <span class="nowrap">Calculus II</span>.
-      </li>
-    </ul>
+    <p><strong>Fall 2026 to winter 2027 · Teaching assistant</strong><br />
+      AM 20 (ordinary differential equations) both quarters and AM 11A (calculus I for economists) in fall. I lead discussion sections, hold office hours and grade exams.</p>
+    <p><strong>Fall 2025 to spring 2026 · Tutor and reader</strong><br />
+      Three quarters of linear algebra tutoring (AM 10), plus tutoring for calculus II (MATH 19B) and grading for discrete math (CSE 16).</p>
   </section>
 
   <section>
     <h2>Skills</h2>
-    <p>
-      <strong>Programming:</strong> Python (primary), C++ (working knowledge), MATLAB, R, Bash<br />
-      <strong>Machine learning and scientific computing:</strong> PyTorch, JAX, NumPy, scikit-learn<br />
-      <strong>HPC and tools:</strong> Slurm, PBS, NCAR Derecho, H100 nodes, Linux, Git, SSH<br />
-      <strong>Familiar from coursework:</strong> Triton (GPU kernels)<br />
-      <strong>Mathematical areas:</strong> Linear algebra, differential equations, PDEs, dynamical systems,
-      numerical methods, optimization, inverse problems, probability and statistics
-    </p>
+    <p><strong>Languages</strong> Python, C++, MATLAB, R, Bash<br />
+      <strong>Scientific computing</strong> JAX, PyTorch, NumPy, scikit-learn<br />
+      <strong>GPU and cluster computing</strong> Triton, Slurm, PBS, Linux</p>
   </section>
 
-  <section>
-    <h2>Coursework</h2>
+  <details>
+    <summary>Coursework</summary>
     {coursework.map((g) => (
       <>
         <h3>{g.group}</h3>
@@ -200,7 +161,117 @@ const lastUpdated = new Date().toLocaleDateString("en-US", { month: "long", year
         </table>
       </>
     ))}
-  </section>
-
-  <footer class="muted">Last updated {lastUpdated}.</footer>
+  </details>
 </Base>
+
+<style>
+  :global(main:has(> header)) {
+    max-width: 852px;
+    padding: 48px 24px 64px;
+    font-size: 15px;
+    line-height: 1.52;
+  }
+
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .portrait { border-radius: 50%; overflow: hidden; width: 204px; }
+  .portrait img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
+  header p { margin-bottom: 10px; text-wrap: pretty; }
+  h1 {
+    text-align: center;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin-bottom: 16px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+  }
+
+  nav a {
+    padding: 0 10px;
+    line-height: 36px;
+    border-radius: 8px;
+    color: var(--link);
+    text-decoration: none;
+    transition: transform 180ms ease-out, background-color 150ms;
+  }
+
+  nav a[href$=".pdf"] {
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    padding-inline: 14px;
+    margin-right: 4px;
+  }
+
+  nav a:hover { background: color-mix(in srgb, var(--link) 9%, var(--bg)); }
+  nav a:active { background: color-mix(in srgb, var(--link) 16%, var(--bg)); }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a:active { transform: scale(0.97); transition-duration: 80ms; }
+  }
+
+  section { margin-top: 44px; }
+  h2 {
+    font-size: 28px;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    padding: 0;
+    border: none;
+  }
+  h3 { font-size: 19px; line-height: 1.35; margin: 0 0 8px; letter-spacing: -0.012em; }
+  .research + h3 { margin-top: 32px; }
+  .muted, figcaption { font-size: 14px; color: var(--muted); }
+  figure { margin: 24px 0; }
+  figure img, article img { display: block; width: 100%; height: auto; }
+  figcaption { line-height: 1.4; margin-top: 12px; }
+  article img { object-fit: contain; max-height: 158px; }
+  article + article { margin-top: 32px; }
+  article p { margin-bottom: 4px; }
+  article .muted a { display: inline-block; margin-left: 12px; line-height: 2; }
+  details { margin-top: 24px; font-size: 1rem; }
+  details h3 { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--link); line-height: 44px; }
+  summary:hover { text-decoration: underline; }
+  :is(a, summary):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  :is(a, summary):active { opacity: 0.75; }
+
+  @media (min-width: 731px) {
+    article:has(> a) {
+      display: grid;
+      grid-template-columns: 30% 1fr;
+      column-gap: 24px;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 730px) {
+    :global(main:has(> header)) { padding: 24px 16px 48px; }
+    h2 { font-size: 25px; }
+    header { display: block; position: relative; }
+    .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; }
+    header:has(img) h1 { margin-right: 96px; line-height: 80px; font-size: 30px; }
+    nav a, nav a[href$=".pdf"] { padding-inline: 7px; margin: 0; font-size: 14px; }
+    article img { margin-bottom: 12px; }
+    article img { max-height: 210px; }
+  }
+
+  @media (max-width: 359px) {
+    nav a, nav a[href$=".pdf"] { padding-inline: 4px; }
+  }
+
+  @media (pointer: coarse) {
+    nav a, article .muted a { line-height: 44px; }
+  }
+</style>

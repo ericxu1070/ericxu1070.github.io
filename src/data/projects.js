@@ -1,28 +1,43 @@
+import lorenz from "../assets/lorenz.png";
+import deep from "../assets/deep.png";
+import council from "../assets/council.png";
+
 // Public projects only (every link must open for a logged-out visitor). The S2S research code is a
 // private lab repo, so that work lives under Research on the home page, not here.
 // Wording mirrors the private resume source data; update both together.
 export const projects = [
   {
-    title: "Council of Sumer",
+    title: "4D-Var Data Assimilation with a Learned Inverse Operator",
     year: "2026",
+    figure: { image: lorenz, plot: true, alt: "Lorenz-96 error for sliding-window and single-window 4D-Var. Sliding windows help most with 48 steps of noisy observations. Forecast errors converge at longer lead times." },
+    paper: { label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
+    summary:
+      "(ICML 2021) trained a model to estimate a system's initial state from observations. We reproduced their Lorenz-96 results in a PyTorch port of their JAX code, then added a background term to the 4D-Var cost and tested sliding windows. On Lorenz-96, carrying estimates between windows reduced state estimation error most clearly with a long history of noisy observations. Short-term forecasts improved, but the advantage faded at longer lead times.",
     description:
-      "A council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the deliberation engine and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
-    links: [{ label: "code", url: "https://github.com/ericxu1070/council-of-sumer" }],
+      "AM 170B capstone, team of 5. Frerix et al. (ICML 2021) learn an inverse observation operator to make 4D-Var easier to optimize. I wrote most of our PyTorch port of their JAX code and reproduced the Lorenz-96 results. We then extended the paper with the full 4D-Var cost, noisy observations, and sliding-window cycling; I studied gradient blow-up over long assimilation windows and ran the sliding-window experiments on Lorenz-96 and 2D Kolmogorov flow. On Lorenz-96, carrying estimates forward reduced analysis error most clearly with noisy observations and longer histories. The advantage faded at longer forecast horizons.",
+    links: [
+      { label: "Code", url: "https://github.com/ericxu1070/invobs-data-assimilation" },
+    ],
   },
   {
     title: "Cross-Species Transfer Learning with DeepSEA",
     year: "2026",
+    figure: { image: deep, plot: true, alt: "DeepSEA training curves on mouse data. Validation loss reaches its minimum at epoch 5 with transfer learning and epoch 12 from scratch." },
+    paper: { label: "DeepSEA", url: "https://pubmed.ncbi.nlm.nih.gov/26301843/" },
+    summary:
+      "converged sooner on mouse ENCODE data when we started with weights learned from human DNA. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch.",
     description:
-      "Fine-tunes the human-trained DeepSEA genomic sequence model on mouse ENCODE data. Fine-tuning beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865) and reached its best validation loss in 5 epochs, against 12 from scratch.",
-    links: [{ label: "code", url: "https://github.com/ericxu1070/DeepSEA-Transfer-Learning" }],
+      "Fine-tunes the human-trained DeepSEA genomic sequence model on mouse ENCODE data. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch. Fine-tuning also beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865).",
+    links: [{ label: "Code", url: "https://github.com/ericxu1070/DeepSEA-Transfer-Learning" }],
   },
   {
-    title: "4D-Var Data Assimilation with a Learned Inverse Operator",
+    title: "Council of Sumer",
     year: "2026",
+    figure: { image: council, alt: "Council of Sumer benchmark comparing five advisors with a single model" },
+    summary:
+      "Five AI advisors with competing priorities debate and vote on how to run a city in Hamurabi. During benchmarking, 27% fewer people starved per game on average under the council than under a single model.",
     description:
-      "AM 170B capstone, team of 5. Frerix et al. (ICML 2021) learn an inverse observation operator to make 4D-Var easier to optimize. I wrote most of our PyTorch port of their JAX code and reproduced the Lorenz-96 results. We then extended the paper with the full 4D-Var cost, noisy observations, and sliding-window cycling; I studied gradient blow-up over long assimilation windows and ran the sliding-window experiments on Lorenz-96 and 2D Kolmogorov flow.",
-    links: [
-      { label: "code", url: "https://github.com/ericxu1070/invobs-data-assimilation" },
-    ],
+      "A council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the deliberation engine and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
+    links: [{ label: "Code", url: "https://github.com/ericxu1070/council-of-sumer" }],
   },
 ];

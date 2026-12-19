@@ -187,7 +187,7 @@ const cases = [
       <figcaption><strong>Figure 4.</strong> PNW heat dome and Winter Storm Elliott: walker trajectories with the 64 direct members dotted (left), density of the final anomaly (middle) and each member's value (right). All lines are 24-hour running means.</figcaption>
     </figure>
     <figure>
-      <a href="/blog/aires/maps.png"><img src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
+      <a href="/blog/aires/maps.png"><img data-plot src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
       <figcaption><strong>Figure 5.</strong> Event-week 2&nbsp;m temperature anomaly: ERA5, the AI+RES walker mean and weighted mean, and the direct mean. The box is the target region.</figcaption>
     </figure>
     <p>
@@ -328,66 +328,36 @@ const cases = [
   <section class="refs">
     <h2>References</h2>
     <ol>
-      <li>Bonev, B., et al. (2025). FourCastNet 3: A geometric approach to probabilistic machine-learning weather forecasting at scale. <a href="https://arxiv.org/abs/2507.12144">arXiv:2507.12144</a>.</li>
-      <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em>, 146(730), 1999–2049. <a href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>.</li>
-      <li>Lancelin, A., Wikner, A., Dubus, L., Le Priol, C., Abbot, D. S., Bouchet, F., Hassanzadeh, P., &amp; Weare, J. (2026). AI-boosted rare event sampling to characterize extreme weather. <em>Physical Review Letters</em>. <a href="https://doi.org/10.1103/b1gc-9c2q">doi:10.1103/b1gc-9c2q</a>.</li>
-      <li>Price, I., et al. (2025). Probabilistic weather forecasting with machine learning. <em>Nature</em>, 637, 84–90. <a href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a>.</li>
-      <li>Saha, S., et al. (2014). The NCEP Climate Forecast System version 2. <em>Journal of Climate</em>, 27(6), 2185–2208. <a href="https://doi.org/10.1175/JCLI-D-12-00823.1">doi:10.1175/JCLI-D-12-00823.1</a>.</li>
-      <li>Vitart, F., et al. (2017). The Subseasonal to Seasonal (S2S) Prediction Project database. <em>Bulletin of the American Meteorological Society</em>, 98(1), 163–173. <a href="https://doi.org/10.1175/BAMS-D-16-0017.1">doi:10.1175/BAMS-D-16-0017.1</a>.</li>
+      <li>Bonev, B., et al. (2025). FourCastNet 3: A geometric approach to probabilistic machine-learning weather forecasting at scale. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2507.12144">arXiv:2507.12144</a>.</li>
+      <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em>, 146(730), 1999–2049. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>.</li>
+      <li>Lancelin, A., Wikner, A., Dubus, L., Le Priol, C., Abbot, D. S., Bouchet, F., Hassanzadeh, P., &amp; Weare, J. (2026). AI-boosted rare event sampling to characterize extreme weather. <em>Physical Review Letters</em>. <a target="_blank" rel="noopener" href="https://doi.org/10.1103/b1gc-9c2q">doi:10.1103/b1gc-9c2q</a>.</li>
+      <li>Price, I., et al. (2025). Probabilistic weather forecasting with machine learning. <em>Nature</em>, 637, 84–90. <a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a>.</li>
+      <li>Saha, S., et al. (2014). The NCEP Climate Forecast System version 2. <em>Journal of Climate</em>, 27(6), 2185–2208. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/JCLI-D-12-00823.1">doi:10.1175/JCLI-D-12-00823.1</a>.</li>
+      <li>Vitart, F., et al. (2017). The Subseasonal to Seasonal (S2S) Prediction Project database. <em>Bulletin of the American Meteorological Society</em>, 98(1), 163–173. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/BAMS-D-16-0017.1">doi:10.1175/BAMS-D-16-0017.1</a>.</li>
     </ol>
   </section>
 
 
-  <dialog id="lightbox" aria-label="Expanded figure">
-    <img alt="" />
-  </dialog>
   <script>
-    const box = document.getElementById("lightbox") as HTMLDialogElement;
-    const big = box.querySelector("img") as HTMLImageElement;
-    document.querySelectorAll<HTMLAnchorElement>("figure > a").forEach((a) => {
-      a.addEventListener("click", (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || !box.showModal) return;
-        e.preventDefault();
-        const img = a.querySelector("img");
-        big.src = a.href;
-        big.alt = img?.alt ?? "";
-        box.showModal();
-      });
-    });
-    box.addEventListener("click", () => box.close());
+    const back = document.querySelector<HTMLAnchorElement>(".back a")!;
+    if (document.referrer) {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname === "/") {
+        back.href = "/";
+        back.textContent = "← Eric Xu";
+      }
+      if (from.origin === location.origin && from.pathname === back.pathname && history.length > 1) {
+        back.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          history.back();
+        });
+      }
+    }
   </script>
 </Base>
 
 <style>
-  #lightbox {
-    max-width: none;
-    max-height: none;
-    width: 100vw;
-    height: 100dvh;
-    margin: 0;
-    padding: 16px;
-    border: 0;
-    background: transparent;
-    cursor: zoom-out;
-  }
-  #lightbox[open] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #lightbox::backdrop {
-    background: rgb(0 0 0 / 0.78);
-  }
-  #lightbox img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    background: #fff;
-    border-radius: 8px;
-  }
-  figure > a {
-    cursor: zoom-in;
-  }
   .back {
     margin-bottom: 28px;
   }
