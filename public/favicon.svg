@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#286bc1" stroke="#fdfdfb" d="M8 28C-1 28-2 15 5 13Q5 8 10 8C14-2 27 2 26 12C34 14 33 28 24 28Z"/>
-  <path fill="#fff" d="M9 26C1 25 4 11 11 13Q13 14 16 13C24 10 28 26 19 26Z"/>
-  <circle cx="9" cy="18" r="2"/>
-  <circle cx="18" cy="18" r="2"/>
-  <path fill="#efa136" d="M10 21Q14 18 17 21L13.5 25Z"/>
-  <path fill="#97ccff" d="M24 19Q23 26 31 17Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Pip</title>
+  <path d="M49 65L34 41M72 61L85 40" fill="none" stroke="#ffba32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="41" rx="7" ry="7" fill="#ffba32"/>
+  <ellipse cx="85" cy="40" rx="7" ry="7" fill="#ffba32"/>
+  <path d="M4 79Q13 59 32 64C46 36 90 46 91 72Q95 90 73 90H20Q4 89 4 79" fill="#ffba32"/>
+  <path d="M4 79Q39 83 63 79Q83 77 91 72Q95 90 73 90H20Q4 89 4 79" fill="#e68b24"/>
+  <ellipse cx="40" cy="70" rx="4" ry="4" fill="#ce7820"/>
+  <ellipse cx="33" cy="74" rx="2" ry="2" fill="#ce7820"/>
+  <path d="M47 68q4 6 8 0M73 68q4 6 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="64" cy="73" rx="2.4" ry="2.4" fill="#172943"/>
+  <path d="M48 56q4 -4 10 -4" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 17h10l-10 10h10M86 5h8l-8 8h8" fill="none" stroke="#336ad5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

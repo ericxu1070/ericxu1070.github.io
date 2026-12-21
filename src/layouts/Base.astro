@@ -3,6 +3,7 @@ import Mascot from "../components/Mascot.astro";
 import PostContent from "../components/PostContent.astro";
 
 const { title = "Eric Xu", description } = Astro.props;
+const isPost = /^\/blog\/[^/]+\/?$/.test(Astro.url.pathname);
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -81,9 +82,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
       });
     </script>
     <main>
-      {/^\/blog\/[^/]+\/?$/.test(Astro.url.pathname) ? <PostContent><slot /></PostContent> : <slot />}
+      {isPost ? <PostContent><slot /></PostContent> : <slot />}
     </main>
-    <Mascot />
+    {!isPost && <Mascot />}
     <dialog id="viewer" aria-label="Image viewer">
       <div class="tools">
         <button id="zoom">Zoom in</button>
