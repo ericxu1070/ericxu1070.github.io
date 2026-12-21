@@ -4,9 +4,9 @@
   <ellipse cx="34" cy="16" rx="7" ry="7" fill="#ffba32"/>
   <ellipse cx="77" cy="11" rx="7" ry="7" fill="#ffba32"/>
   <path d="M4 77Q28 72 30 51C32 16 82 17 85 51Q85 68 95 77Q98 88 80 88H24Q5 88 4 77" fill="#ffba32"/>
-  <path d="M12 81Q38 85 54 81T89 81" fill="none" stroke="#e68b24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M4 77Q27 81 54 76Q77 72 95 77Q98 88 80 88H24Q5 88 4 77" fill="#e68b24"/>
   <ellipse cx="35" cy="61" rx="4" ry="4" fill="#ce7820"/>
-  <ellipse cx="30" cy="66" rx="2" ry="2" fill="#ce7820"/>
+  <ellipse cx="30" cy="68" rx="2" ry="2" fill="#ce7820"/>
   <ellipse cx="47" cy="52" rx="4" ry="4.92" fill="#172943"/>
   <ellipse cx="45.88" cy="50.2" rx="1.24" ry="1.24" fill="#fffaf0"/>
   <ellipse cx="73" cy="52" rx="4" ry="4.92" fill="#172943"/>

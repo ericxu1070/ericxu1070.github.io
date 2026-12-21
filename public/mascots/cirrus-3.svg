@@ -21,7 +21,7 @@
     </g>
   </defs>
     <use href="#xu-shadow" transform="translate(20 36) scale(.6)"/>
-    <g transform="translate(-3 -12) rotate(9 50 50) scale(1 1.06)">
+    <g transform="translate(2 -10) rotate(9 50 50) scale(1 1.06)">
       <use href="#xu-feet"/>
       <use href="#xu-wing" transform="translate(20 53) scale(-1 1) rotate(-62)"/>
       <use href="#xu-chick"/>

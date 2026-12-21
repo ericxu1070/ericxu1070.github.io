@@ -3,10 +3,10 @@
   <path d="M47 45L46 14M70 41L86 21" fill="none" stroke="#ffba32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   <ellipse cx="46" cy="14" rx="7" ry="7" fill="#ffba32"/>
   <ellipse cx="86" cy="21" rx="7" ry="7" fill="#ffba32"/>
-  <path d="M3 75C20 78 13 50 37 51C42 19 93 20 92 61Q91 85 73 86H18Q4 86 3 75" fill="#ffba32"/>
-  <path d="M12 80Q38 81 50 77T83 78" fill="none" stroke="#e68b24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3 75C20 78 13 50 37 51C42 19 93 20 92 61Q92 69 88 75Q84 86 73 86H18Q4 86 3 75" fill="#ffba32"/>
+  <path d="M3 75Q26 79 54 73Q74 69 88 75Q84 86 73 86H18Q4 86 3 75" fill="#e68b24"/>
   <ellipse cx="42" cy="65" rx="4" ry="4" fill="#ce7820"/>
-  <ellipse cx="37" cy="70" rx="2" ry="2" fill="#ce7820"/>
+  <ellipse cx="35" cy="69" rx="2" ry="2" fill="#ce7820"/>
   <ellipse cx="54" cy="56" rx="4" ry="4.92" fill="#172943"/>
   <ellipse cx="52.88" cy="54.2" rx="1.24" ry="1.24" fill="#fffaf0"/>
   <path d="M76 57q4 -6 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

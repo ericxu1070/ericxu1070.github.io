@@ -2,7 +2,7 @@
   <title>Pi</title>
   <path d="M38 32Q37 77 13 70M64 32Q63 76 87 67" fill="none" stroke="#264875" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
   <g transform="translate(0 -7) scale(1 1)">
-  <path d="M12 37Q19 22 35 25H87" fill="none" stroke="#18a797" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 37Q20 22 35 25H83" fill="none" stroke="#18a797" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M34 24q4 -8 8 0M58 24q4 -8 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M44 27h12q-6 15 -12 0" fill="#172943"/>
   </g>

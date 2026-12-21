@@ -7,10 +7,10 @@
   <path d="M44 54h12q-6 15 -12 0" fill="#fffaf0"/>
   <path d="M24 80H39" fill="none" stroke="#92dffc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <g transform="translate(10 43) scale(1 1)">
+  <g transform="translate(9 43) scale(.8)">
   <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
   </g>
-  <g transform="translate(90 23) scale(1 1)">
+  <g transform="translate(92 23) scale(.8)">
   <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
   </g>
   <path d="M31 82v6M50 80v14M69 82v6" fill="none" stroke="#8962d7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>

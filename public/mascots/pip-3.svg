@@ -3,10 +3,10 @@
   <path d="M36 40L21 17M65 35L74 10" fill="none" stroke="#ffba32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   <ellipse cx="21" cy="17" rx="7" ry="7" fill="#ffba32"/>
   <ellipse cx="74" cy="10" rx="7" ry="7" fill="#ffba32"/>
-  <path d="M8 57Q17 65 24 42C31 16 71 16 79 42Q80 53 94 60C93 78 69 74 58 82Q29 91 8 57" fill="#ffba32"/>
-  <path d="M16 66Q36 85 52 77T86 66" fill="none" stroke="#e68b24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="27" cy="58" rx="4" ry="4" fill="#ce7820"/>
-  <ellipse cx="22" cy="63" rx="2" ry="2" fill="#ce7820"/>
+  <path d="M8 57Q20 58 24 42C31 16 71 16 79 42Q82 55 94 60C93 78 69 74 58 82Q29 91 8 57" fill="#ffba32"/>
+  <path d="M8 57C27 73 39 77 55 70Q74 62 94 60C93 78 69 74 58 82Q29 91 8 57" fill="#e68b24"/>
+  <ellipse cx="28" cy="55" rx="4" ry="4" fill="#ce7820"/>
+  <ellipse cx="21" cy="58" rx="2" ry="2" fill="#ce7820"/>
   <path d="M35 49q4 -8 8 0M61 49q4 -8 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M46 52h12q-6 15 -12 0" fill="#172943"/>
   <path d="M36 37q4 -4 10 -4" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

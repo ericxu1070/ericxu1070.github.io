@@ -10,8 +10,8 @@
   <ellipse cx="77" cy="48" rx="3" ry="3" fill="#fffaf0"/>
   <path d="M27 48h18" fill="none" stroke="#92dffc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <g transform="rotate(3 50 50)">
-  <rect x="12" y="3" width="72" height="32" rx="9" fill="#92dffc"/>
+  <g transform="rotate(2 50 50)">
+  <rect x="12" y="5" width="72" height="32" rx="9" fill="#92dffc"/>
   <path d="M29 17q4 -8 8 0M59 17q4 -8 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M42 20h12q-6 15 -12 0" fill="#172943"/>
   </g>

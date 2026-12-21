@@ -41,7 +41,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(website)} />
   <header>
     <div>
-      <h1>Eric Xu</h1>
+      <div class="name"><h1>Eric Xu</h1></div>
       <p>Machine learning for weather and climate, and high-performance computing.</p>
       <p>I'm an M.S. student in Scientific Computing and Applied Mathematics at UC Santa Cruz (expected June 2027). I work with my advisor, Prof. Ashesh Chattopadhyay, in the TACS Lab.</p>
       <p>At Vayuh.ai, I work part time using machine learning to forecast extreme weather.</p>
@@ -176,7 +176,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
 
   .portrait { position: relative; width: 204px; }
   .portrait a { display: block; border-radius: 50%; overflow: hidden; }
-  .portrait img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
+  .portrait a img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
   header p { margin-bottom: 10px; text-wrap: pretty; }
   nav {
     display: flex;
@@ -226,7 +226,8 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   @media (max-width: 730px) {
     header { display: block; position: relative; }
     .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; }
-    header:has(img) h1 { margin-right: 96px; line-height: 80px; font-size: 30px; }
+    header:has(.portrait) .name { margin-right: 96px; }
+    h1 { line-height: 80px; font-size: 30px; }
     nav a, nav a[href$=".pdf"] { padding-inline: 7px; margin: 0; font-size: 14px; }
   }
 

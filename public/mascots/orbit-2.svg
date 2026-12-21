@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <title>Orbit</title>
-  <ellipse cx="50" cy="50" rx="33" ry="33" fill="#336ad5"/>
-  <path d="M19 61Q53 84 78 33Q92 67 60 82Q30 90 19 61" fill="#17294340"/>
+  <ellipse cx="50" cy="50" rx="33" ry="33" fill="#8962d7"/>
+  <path d="M17 50Q50 90 83 50A33 33 0 0 1 17 50" fill="#17294340"/>
   <g transform="rotate(23 50 50)">
-  <path d="M18 45C-12 50 9 68 50 68S112 50 82 45" fill="none" stroke="#61e1cd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 45C-5 50 9 68 50 68S105 50 85 45" fill="none" stroke="#ffba32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <ellipse cx="42" cy="43" rx="4" ry="4.92" fill="#fffaf0"/>
   <ellipse cx="40.88" cy="41.2" rx="1.24" ry="1.24" fill="#172943"/>
   <path d="M62 44q4 -6 8 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M50 47q4 6 9 -1" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="14" cy="29" rx="9" ry="9" fill="#61e1cd"/>
+  <ellipse cx="14" cy="29" rx="9" ry="9" fill="#ffba32"/>
   <ellipse cx="12" cy="26" rx="3" ry="3" fill="#fffaf0"/>
   <g transform="translate(81 17) scale(1 1)">
   <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
