@@ -3,12 +3,41 @@ import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Blog | Eric Xu" description="Blog by Eric Xu.">
-  <p><a href="/">&larr; Eric Xu</a></p>
-  <h1>Blog</h1>
-  <ul>
-    <li>
-      <a href="/blog/aires/">AI+RES: sampling subseasonal weather extremes with an AI weather model</a>
-      <br /><span class="muted">Working paper, not peer reviewed · November 2026</span>
-    </li>
-  </ul>
+  <header>
+    <a href="/"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M15 6H2m5-5L2 6l5 5" fill="none" stroke="currentColor" /></svg> Eric Xu</a>
+    <h1>Blog</h1>
+  </header>
+  <section>
+    <article>
+      <a href="/blog/aires/" aria-label="Read AI+RES" tabindex="-1">
+        <picture>
+          <img data-plot src="/blog/aires/thumb.webp" width="700" height="419" alt="" />
+        </picture>
+      </a>
+      <div>
+        <h2><a href="/blog/aires/">AI+RES: sampling subseasonal weather extremes with an AI weather model</a></h2>
+        <p class="muted">Working paper, November 2026 · Not peer reviewed</p>
+        <p>Can rare-event sampling help an AI weather model forecast heat waves and cold outbreaks three weeks ahead?</p>
+      </div>
+    </article>
+  </section>
 </Base>
+
+<style>
+  section { margin-top: 44px; }
+  h2 {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    letter-spacing: -0.012em;
+    padding: 0;
+    border: none;
+  }
+  .muted { font-size: 14px; text-wrap: balance; }
+  @media (max-width: 730px) {
+    section { margin-top: 28px; }
+    h2 { text-wrap: balance; }
+    h1 { font-size: 30px; }
+  }
+</style>

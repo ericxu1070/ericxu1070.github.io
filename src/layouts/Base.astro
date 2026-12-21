@@ -8,6 +8,18 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      function restoreTheme() {
+        try {
+          const theme = localStorage.getItem("theme");
+          document.documentElement.style.colorScheme =
+            theme === "light" || theme === "dark" ? theme : "";
+        } catch { /* Storage may be disabled. */ }
+      }
+      restoreTheme();
+      window.addEventListener("pageshow", restoreTheme);
+      window.addEventListener("storage", restoreTheme);
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -59,8 +71,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
         button.onclick = () => {
           document.documentElement.style.colorScheme = button.value;
           updateTheme();
+          try {
+            localStorage.setItem("theme", button.value);
+          } catch { /* The toggle still works on this page. */ }
         };
       });
+      window.addEventListener("pageshow", updateTheme);
+      window.addEventListener("storage", updateTheme);
       system.addEventListener("change", updateTheme);
       updateTheme();
 
@@ -312,5 +329,36 @@ const url = new URL(Astro.url.pathname, Astro.site);
       width: 6em;
       padding-right: 8px;
     }
+  }
+  main:has(> header) {
+    max-width: 852px;
+    padding: 48px 24px 64px;
+    font-size: 15px;
+    line-height: 1.52;
+  }
+
+  header h1 {
+    text-align: center;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin-bottom: 16px;
+  }
+
+  main > section > article img { display: block; width: 100%; height: auto; object-fit: contain; max-height: 158px; }
+  main > section > article + article { margin-top: 32px; }
+  main > section > article p { margin-bottom: 4px; }
+  @media (min-width: 731px) {
+    main > section > article:has(> a) {
+      display: grid;
+      grid-template-columns: 30% 1fr;
+      column-gap: 24px;
+      align-items: start;
+    }
+  }
+
+  @media (max-width: 730px) {
+    main:has(> header) { padding: 24px 16px 48px; }
+    main > section > article img { margin-bottom: 12px; max-height: 210px; }
   }
 </style>
