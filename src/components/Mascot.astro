@@ -21,43 +21,27 @@
     }
 
     const spot = pick(spots);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.mascot = spot;
-    button.setAttribute("aria-label", `Play ${name} animation`);
-    button.setAttribute("aria-pressed", "false");
     const sprite = document.createElement("span");
+    sprite.dataset.mascot = spot;
+    sprite.setAttribute("aria-hidden", "true");
     for (const pose of frames) {
       const img = new Image();
       img.alt = "";
       img.src = source(pose);
       sprite.append(img);
     }
-    button.append(sprite);
 
     if (spot === "theme") {
-      document.querySelector(".theme-anchor").prepend(button);
+      document.querySelector(".theme-anchor").append(sprite);
     } else if (spot.includes("-")) {
-      portrait.prepend(button);
+      portrait.append(sprite);
     } else {
       const heading = spot === "findings" ? findings : document.querySelector("main h1");
       const host = document.createElement("div");
       host.className = "mascot-heading";
       heading.replaceWith(host);
-      host.append(heading, button);
+      host.append(heading, sprite);
     }
-
-    // After the first click only an explicit activation toggles this visit's mascot.
-    button.onpointerenter = event => {
-      if (event.pointerType === "mouse") button.ariaPressed = "true";
-    };
-    if (spot === "theme" || article) {
-      button.onpointerleave = () => button.ariaPressed = "false";
-    }
-    button.onclick = () => {
-      button.onpointerenter = button.onpointerleave = null;
-      button.ariaPressed = String(button.ariaPressed !== "true");
-    };
   }
 </script>
 
@@ -70,41 +54,26 @@
   .mascot-heading:has(h2) { margin-inline: 0; }
   .mascot-heading:has([data-mascot="above"]) { padding-top: 34px; }
   [data-mascot] {
-    --x: -38%;
-    --y: 0%;
+    display: grid;
+    grid-template-columns: 100%;
     position: absolute;
     width: 42px;
     aspect-ratio: 1;
     top: 50%;
     left: 100%;
     translate: 0 -50%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    touch-action: manipulation;
+    pointer-events: none;
+    filter: drop-shadow(0 0 1px var(--bg));
   }
-  .mascot-heading > :is(h1, h2) {
-    position: relative;
-    z-index: 1;
-    text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg);
-  }
-  .mascot-heading [data-mascot] { --x: -26%; --tilt: 14deg; }
-  .mascot-heading [data-mascot="left"] { --x: 26%; --tilt: -14deg; }
   [data-mascot="left"], [data-mascot="theme"] {
     left: auto;
     right: 100%;
-    --x: 38%;
   }
-  .mascot-heading [data-mascot="above"] {
+  [data-mascot="above"] {
     left: 50%;
     top: -8px;
     translate: -50% 0;
-    --x: 0%;
-    --y: 46%;
-    --tilt: -8deg;
   }
-  .portrait a { position: relative; }
   .portrait [data-mascot] {
     width: clamp(34px, 27%, 56px);
     --edge: -15px;
@@ -112,19 +81,10 @@
     left: auto;
     top: auto;
   }
-  .portrait [data-mascot^="top-"] { top: var(--edge); --y: 18%; }
-  [data-mascot^="bottom-"] { bottom: var(--edge); --y: -18%; }
-  .portrait [data-mascot$="-left"] { left: var(--edge); --x: 18%; }
-  [data-mascot$="-right"] { right: var(--edge); --x: -18%; }
-  [data-mascot] > span {
-    display: grid;
-    grid-template-columns: 100%;
-    pointer-events: none;
-    translate: var(--x) var(--y);
-    rotate: var(--tilt, 0deg);
-    filter: drop-shadow(0 0 1px var(--bg));
-  }
-  [data-mascot][aria-pressed="true"] > span { translate: 0; rotate: 0deg; }
+  .portrait [data-mascot^="top-"] { top: var(--edge); }
+  .portrait [data-mascot^="bottom-"] { bottom: var(--edge); }
+  .portrait [data-mascot$="-left"] { left: var(--edge); }
+  .portrait [data-mascot$="-right"] { right: var(--edge); }
   [data-mascot] img {
     grid-area: 1 / 1;
     width: 100%;
@@ -136,15 +96,14 @@
     [data-mascot] { width: 36px; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-mascot] > span { transition: translate 320ms cubic-bezier(.22,.8,.25,1), rotate 320ms ease-out; }
-    [data-mascot][aria-pressed="true"] img:only-child {
+    [data-mascot] img:only-child {
       animation: breathe 3.4s ease-in-out infinite;
     }
-    [data-mascot][aria-pressed="true"] img:not(:only-child) {
+    [data-mascot] img:not(:only-child) {
       animation: greet 3s step-end infinite, hop 3s ease-in-out infinite;
     }
-    [data-mascot][aria-pressed="true"] img:nth-child(2) { animation-name: wink, hop; }
-    [data-mascot][aria-pressed="true"] img:nth-child(3) { animation-name: cheer, hop; }
+    [data-mascot] img:nth-child(2) { animation-name: wink, hop; }
+    [data-mascot] img:nth-child(3) { animation-name: cheer, hop; }
     @keyframes greet { 0%, 74% { opacity: 1; } 30% { opacity: 0; } }
     @keyframes wink { 30%, 65% { opacity: 1; } 0%, 46%, 74% { opacity: 0; } }
     @keyframes cheer { 46% { opacity: 1; } 0%, 65% { opacity: 0; } }
