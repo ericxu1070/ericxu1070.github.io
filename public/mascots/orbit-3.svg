@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Orbit</title>
+  <ellipse cx="50" cy="50" rx="33" ry="33" fill="#cc5264"/>
+  <path d="M19 61Q53 84 78 33Q92 67 60 82Q30 90 19 61" fill="#17294340"/>
+  <g transform="rotate(-12 50 50)">
+  <path d="M18 45C-12 50 9 68 50 68S112 50 82 45" fill="none" stroke="#ffca57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M34 43q4 -8 8 0M58 43q4 -8 8 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 46h12q-6 15 -12 0" fill="#fffaf0"/>
+  <ellipse cx="90" cy="40" rx="9" ry="9" fill="#ffca57"/>
+  <ellipse cx="88" cy="37" rx="3" ry="3" fill="#fffaf0"/>
+  <g transform="translate(15 18) scale(1 1)">
+  <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
+  </g>
+  <g transform="translate(76 10) scale(1 1)">
+  <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Delta</title>
+  <path d="M35 70L23 82L15 78M65 70L76 82L85 76" fill="none" stroke="#172943" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(3 0) scale(0.94 0.89)">
+  <path d="M42 12Q50-1 58 12L94 72Q100 83 84 83H16Q0 83 6 72Z" fill="#336ad5"/>
+  <path d="M50 19L65 46H35Z" fill="#92dffc"/>
+  <path d="M29 60q4 -8 8 0M63 60q4 -8 8 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 63h12q-6 15 -12 0" fill="#fffaf0"/>
+  </g>
+  <g transform="translate(16 23) scale(1 1)">
+  <path d="M0 -10Q2 -2 9 0Q2 2 0 10Q-2 2 -9 0Q-2 -2 0 -10" fill="#ffba32"/>
+  </g>
+</svg>

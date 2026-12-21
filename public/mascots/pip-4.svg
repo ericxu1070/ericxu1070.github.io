@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Pip</title>
+  <path d="M49 65L34 41M72 61L85 40" fill="none" stroke="#ffba32" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="41" rx="7" ry="7" fill="#ffba32"/>
+  <ellipse cx="85" cy="40" rx="7" ry="7" fill="#ffba32"/>
+  <path d="M4 79Q13 59 32 64C46 36 90 46 91 72Q95 90 73 90H20Q4 89 4 79" fill="#ffba32"/>
+  <path d="M13 83Q55 87 83 82" fill="none" stroke="#e68b24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="39" cy="77" rx="4" ry="4" fill="#ce7820"/>
+  <ellipse cx="34" cy="82" rx="2" ry="2" fill="#ce7820"/>
+  <path d="M47 68q4 6 8 0M73 68q4 6 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="64" cy="73" rx="2.4" ry="2.4" fill="#172943"/>
+  <path d="M48 56q4 -4 10 -4" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 17h10l-10 10h10M86 5h8l-8 8h8" fill="none" stroke="#336ad5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

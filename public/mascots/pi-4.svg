@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Pi</title>
+  <path d="M38 61Q37 86 20 82M64 61Q63 86 82 82" fill="none" stroke="#264875" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(0 31) scale(1 1)">
+  <path d="M12 37Q19 22 35 25H87" fill="none" stroke="#18a797" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 24q4 6 8 0M58 24q4 6 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="50" cy="29" rx="2.4" ry="2.4" fill="#172943"/>
+  </g>
+  <path d="M72 17h10l-10 10h10M86 5h8l-8 8h8" fill="none" stroke="#336ad5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

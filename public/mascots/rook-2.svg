@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Rook</title>
+  <g transform="rotate(-10 50 50)">
+  <path d="M15 12H32V26H42V12H58V26H68V12H85V36L74 45L80 74H20L26 45L15 36Z" fill="#8962d7"/>
+  <rect x="12" y="72" width="76" height="17" rx="6" fill="#172943"/>
+  <ellipse cx="35" cy="51" rx="4" ry="4.92" fill="#fffaf0"/>
+  <ellipse cx="33.88" cy="49.2" rx="1.24" ry="1.24" fill="#172943"/>
+  <path d="M61 52q4 -6 8 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 55q4 6 9 -1" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 80H39" fill="none" stroke="#92dffc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

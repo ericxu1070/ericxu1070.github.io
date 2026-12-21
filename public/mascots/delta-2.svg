@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Delta</title>
+  <path d="M34 73L22 88L11 83M64 72L73 93H84" fill="none" stroke="#172943" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(9 50 50)">
+  <g transform="translate(5 -4) scale(0.9 1)">
+  <path d="M42 12Q50-1 58 12L94 72Q100 83 84 83H16Q0 83 6 72Z" fill="#336ad5"/>
+  <path d="M50 19L65 46H35Z" fill="#92dffc"/>
+  <ellipse cx="33" cy="60" rx="4" ry="4.92" fill="#fffaf0"/>
+  <ellipse cx="31.88" cy="58.2" rx="1.24" ry="1.24" fill="#172943"/>
+  <path d="M63 61q4 -6 8 0" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 64q4 6 9 -1" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  </g>
+</svg>

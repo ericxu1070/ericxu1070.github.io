@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Cache</title>
+  <path d="M34 73L22 88L11 83M64 72L73 93H84" fill="none" stroke="#172943" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(6 50 50)">
+  <rect x="18" y="60" width="72" height="24" rx="9" fill="#172943"/>
+  <ellipse cx="79" cy="72" rx="3" ry="3" fill="#fffaf0"/>
+  <path d="M29 72h10" fill="none" stroke="#18a797" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(-3 50 50)">
+  <rect x="11" y="37" width="72" height="24" rx="9" fill="#336ad5"/>
+  <ellipse cx="72" cy="49" rx="3" ry="3" fill="#fffaf0"/>
+  <path d="M22 49h18" fill="none" stroke="#92dffc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(-9 50 50)">
+  <rect x="6" y="10" width="72" height="32" rx="9" fill="#92dffc"/>
+  <ellipse cx="27" cy="24" rx="4" ry="4.92" fill="#172943"/>
+  <ellipse cx="25.88" cy="22.2" rx="1.24" ry="1.24" fill="#fffaf0"/>
+  <path d="M53 25q4 -6 8 0" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M38 28q4 6 9 -1" fill="none" stroke="#172943" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

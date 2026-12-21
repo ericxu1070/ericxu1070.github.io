@@ -58,9 +58,11 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
         <a href="/me.jpg" aria-label="Enlarge portrait of Eric Xu">
           <img src="/me.jpg" alt="Eric Xu" width="204" height="204" />
         </a>
-        <svg data-mascot aria-hidden="true" viewBox="0 0 100 100">
-          <use href="./poses.svg#pose-xu-perch" />
-        </svg>
+        <span data-mascot aria-hidden="true">
+          <svg aria-hidden="true" viewBox="0 0 100 100">
+            <use href="./poses.svg#pose-xu-perch" />
+          </svg>
+        </span>
       </div>
     )}
   </header>
@@ -182,10 +184,14 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   [data-mascot] {
     position: absolute;
     width: max(32px, 29%);
+    aspect-ratio: 1;
+    background: var(--mascot, none) center / contain no-repeat;
     right: 0;
     bottom: 0;
     pointer-events: none;
   }
+  :global([data-rotating-mascot]) [data-mascot] { filter: drop-shadow(0 0 1px white); }
+  :global([data-rotating-mascot]) [data-mascot] svg { display: none; }
   .portrait img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
   header p { margin-bottom: 10px; text-wrap: pretty; }
   nav {
