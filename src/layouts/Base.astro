@@ -49,7 +49,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link id="mascot-icon" rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <script is:inline>
-      const mascots = [null, "pip", "cache", "orbit", "delta", "pi", "rook"];
+      const mascots = ["cirrus", "pip", "cache", "orbit", "delta", "pi", "rook"];
       function updateMascot() {
         const now = new Date();
         const name = mascots[now.getDay()];
@@ -57,10 +57,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
         const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
         const week = Math.floor((day - Date.UTC(2026, 11, 21)) / (7 * 86400000));
         const pose = ((week % 4) + 4) % 4 + 1;
-        const icon = name ? `/mascots/${name}-${pose}.svg` : "/favicon.svg";
+        const icon = `/mascots/${name}-${pose}.svg`;
         document.getElementById("mascot-icon").href = icon;
-        root.style.setProperty("--mascot", name ? `url(${icon})` : "none");
-        root.toggleAttribute("data-rotating-mascot", Boolean(name));
+        root.style.setProperty("--mascot", `url(${icon})`);
 
         const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         setTimeout(updateMascot, midnight - now);
@@ -99,6 +98,32 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <main>
       {/^\/blog\/[^/]+\/?$/.test(Astro.url.pathname) ? <PostContent><slot /></PostContent> : <slot />}
     </main>
+    <script is:inline>
+      const mascot = document.createElement("span");
+      mascot.setAttribute("aria-hidden", "true");
+      const portrait = document.querySelector(".portrait");
+      const heading = document.querySelector(".post h2") || document.querySelector("main h1");
+      const main = document.querySelector("main");
+      const back = document.querySelector(".back, main > header:has(> a)");
+      const spots = [
+        [document.body, "top"],
+        [document.getElementById("theme"), "theme"],
+        [heading, "before"],
+        [heading, "after"],
+        [main, "bottom-left"],
+        [main, "bottom-right"],
+        ...(portrait ? [
+          [portrait, "top-left"], [portrait, "top-right"],
+          [portrait, "bottom-left"], [portrait, "bottom-right"],
+        ] : back ? [
+          [back, "near"], [back, "middle"], [back, "far"], [main, "bottom-center"],
+        ] : []),
+      ];
+      const [anchor, spot] = spots[Math.floor(Math.random() * spots.length)];
+      mascot.dataset.mascot = spot;
+      if (spot === "before") anchor.prepend(mascot);
+      else anchor.append(mascot);
+    </script>
     <dialog id="viewer" aria-label="Image viewer">
       <div class="tools">
         <button id="zoom">Zoom in</button>
@@ -251,7 +276,45 @@ const url = new URL(Astro.url.pathname, Astro.site);
     -webkit-font-smoothing: antialiased;
   }
 
+  [data-mascot] {
+    display: inline-block;
+    position: absolute;
+    width: 34px;
+    aspect-ratio: 1;
+    background: var(--mascot, url(/favicon.svg)) center / contain no-repeat;
+    filter: drop-shadow(0 0 1px white);
+    pointer-events: none;
+  }
+  [data-mascot="top"] { left: 16px; top: 9px; }
+  [data-mascot="theme"] { right: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+  [data-mascot="before"], [data-mascot="after"] {
+    position: static;
+    width: 1em;
+    vertical-align: middle;
+  }
+  [data-mascot="before"] { margin-right: 8px; }
+  [data-mascot="after"] { margin-left: 8px; }
+  main > [data-mascot] { bottom: 7px; }
+  main > [data-mascot="bottom-left"] { left: 16px; }
+  main > [data-mascot="bottom-right"] { right: 16px; }
+  main > [data-mascot="bottom-center"] { left: 50%; translate: -50%; }
+  .portrait [data-mascot] { width: max(32px, 29%); }
+  .portrait [data-mascot^="top"] { top: -4px; }
+  .portrait [data-mascot^="bottom"] { bottom: -4px; }
+  .portrait [data-mascot$="left"] { left: -5px; }
+  .portrait [data-mascot$="right"] { right: -5px; }
+  .back, main > header:has(> a) { position: relative; }
+  header > [data-mascot] { width: 28px; top: -10px; }
+  .back > [data-mascot] { top: -5px; }
+  @media (min-width: 1121px) {
+    .back > [data-mascot="far"] { top: 10px; }
+  }
+  [data-mascot="near"] { left: 86px; }
+  [data-mascot="middle"] { left: 50%; translate: -50%; }
+  [data-mascot="far"] { right: 0; }
+
   main {
+    position: relative;
     max-width: 852px;
     margin: 0 auto;
     padding: 48px 24px 64px;

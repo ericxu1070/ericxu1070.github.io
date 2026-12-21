@@ -58,11 +58,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
         <a href="/me.jpg" aria-label="Enlarge portrait of Eric Xu">
           <img src="/me.jpg" alt="Eric Xu" width="204" height="204" />
         </a>
-        <span data-mascot aria-hidden="true">
-          <svg aria-hidden="true" viewBox="0 0 100 100">
-            <use href="./poses.svg#pose-xu-perch" />
-          </svg>
-        </span>
       </div>
     )}
   </header>
@@ -181,17 +176,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
 
   .portrait { position: relative; width: 204px; }
   .portrait a { display: block; border-radius: 50%; overflow: hidden; }
-  [data-mascot] {
-    position: absolute;
-    width: max(32px, 29%);
-    aspect-ratio: 1;
-    background: var(--mascot, none) center / contain no-repeat;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-  }
-  :global([data-rotating-mascot]) [data-mascot] { filter: drop-shadow(0 0 1px white); }
-  :global([data-rotating-mascot]) [data-mascot] svg { display: none; }
   .portrait img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
   header p { margin-bottom: 10px; text-wrap: pretty; }
   nav {
@@ -242,7 +226,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   @media (max-width: 730px) {
     header { display: block; position: relative; }
     .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; }
-    [data-mascot] { right: -5px; bottom: -4px; }
     header:has(img) h1 { margin-right: 96px; line-height: 80px; font-size: 30px; }
     nav a, nav a[href$=".pdf"] { padding-inline: 7px; margin: 0; font-size: 14px; }
   }

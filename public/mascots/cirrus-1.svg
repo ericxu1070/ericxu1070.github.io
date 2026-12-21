@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Cirrus</title>
+  <defs>
+    <radialGradient id="xu-sky" cx=".34" cy=".18" r=".85">
+      <stop stop-color="#76baff"/>
+      <stop offset=".62" stop-color="#347bd4"/>
+      <stop offset="1" stop-color="#1a4fa0"/>
+    </radialGradient>
+    <path id="xu-wing" d="M0 0C-10 14 7 24 24 6Q29 0 20 1Q6 -7 0 0" fill="#97ccff"/>
+    <path id="xu-foot" d="M0 0Q-12 12 -1 12Q10 11 0 0" fill="#efa136"/>
+    <g id="xu-eye">
+      <ellipse rx="4.4" ry="6" fill="#151719"/>
+      <circle cx="-1" cy="-2" r="1.5" fill="white"/>
+    </g>
+    <g id="xu-chick">
+      <path fill="url(#xu-sky)" stroke="#fdfdfb" stroke-width="3" d="M28 81C1 81 1 45 21 42Q21 27 35 27C46 2 81 11 79 40C101 44 99 81 73 81Z"/>
+      <path fill="#fdfdfb" d="M29 76C9 72 17 38 34 41Q41 43 48 41C69 34 83 72 60 76Q44 79 29 76"/>
+      <use href="#xu-eye" x="30" y="55"/>
+      <use href="#xu-eye" x="55" y="55"/>
+      <path fill="#efa136" d="M35 61Q42 54 50 61Q42 73 35 61"/>
+    </g>
+    <ellipse id="xu-shadow" cx="50" cy="87" rx="30" ry="4" fill="#151719" opacity=".15"/>
+    <g id="xu-feet">
+      <use href="#xu-foot" x="35" y="75"/>
+      <use href="#xu-foot" x="58" y="75"/>
+    </g>
+  </defs>
+    <use href="#xu-shadow"/>
+    <use href="#xu-feet"/>
+    <use href="#xu-chick" transform="rotate(-6 50 70)"/>
+    <use href="#xu-wing" transform="translate(70 57) rotate(-15)"/>
+</svg>
