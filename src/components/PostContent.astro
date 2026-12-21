@@ -5,15 +5,20 @@ const { before, after, minutes, byline, contents, summary, findings } =
   preparePost(await Astro.slots.render("default"));
 ---
 
+{contents.length > 1 && (
+  <aside class="post-sidebar" hidden>
+    <strong>Table of contents</strong>
+  </aside>
+)}
 <div class="post">
   <Fragment set:html={before} />
   {!byline && <p class="muted">{minutes} min read</p>}
   {contents.length > 1 && (
     <details class="contents">
       <summary>Table of contents</summary>
-      <nav aria-label="Table of contents">
+      <nav class="post-nav" aria-label="Table of contents">
         {contents.map(({ id, title, sub }) => (
-          <a href={`#${id}`} class:list={{ sub }} set:html={title} />
+          <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }} set:html={title} />
         ))}
       </nav>
     </details>
@@ -29,6 +34,56 @@ const { before, after, minutes, byline, contents, summary, findings } =
 </div>
 
 <script>
+  const sidebar = document.querySelector<HTMLElement>(".post-sidebar");
+  const details = document.querySelector<HTMLDetailsElement>(".post .contents");
+  const nav = details?.querySelector<HTMLElement>(".post-nav");
+  if (sidebar && details && nav) {
+    const desktop = matchMedia("(min-width: 1024px)");
+    const links = Array.from(nav.querySelectorAll("a"));
+    const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+    let current: HTMLAnchorElement | undefined;
+
+    const highlight = () => {
+      const root = document.documentElement;
+      const atEnd = scrollY + innerHeight >= root.scrollHeight - 1;
+      let index = headings.findLastIndex(h => h.getBoundingClientRect().top <= 32);
+      // Several final headings can share the same scroll position.
+      if (atEnd) {
+        const target = links.findIndex(link => link.hash === location.hash);
+        if (target >= 0 && headings[target].getBoundingClientRect().top >= 23) index = target;
+        else if (scrollY > 0) index = links.length - 1;
+      }
+      const active = links[Math.max(0, index)];
+      if (current === active) return;
+      current?.removeAttribute("aria-current");
+      active.setAttribute("aria-current", "location");
+      current = active;
+      if (desktop.matches) {
+        const top = active.offsetTop;
+        const bottom = top + active.offsetHeight;
+        if (active === links[0]) sidebar.scrollTop = 0;
+        else if (top < sidebar.scrollTop) sidebar.scrollTop = top;
+        else if (bottom > sidebar.scrollTop + sidebar.clientHeight) sidebar.scrollTop = bottom - sidebar.clientHeight;
+      }
+    };
+
+    const layout = () => {
+      sidebar.hidden = !desktop.matches;
+      details.hidden = desktop.matches;
+      (desktop.matches ? sidebar : details).append(nav);
+      current?.removeAttribute("aria-current");
+      current = undefined;
+      highlight();
+    };
+
+    layout();
+    desktop.addEventListener("change", layout);
+    window.addEventListener("scroll", highlight, { passive: true });
+    window.addEventListener("resize", highlight);
+    window.addEventListener("hashchange", highlight);
+    window.addEventListener("pageshow", highlight);
+  }
+
   const dialog = document.querySelector<HTMLDialogElement>(".table-view");
   if (dialog) {
     dialog.querySelector("button")!.onclick = () => dialog.close();
@@ -62,6 +117,40 @@ const { before, after, minutes, byline, contents, summary, findings } =
 </script>
 
 <style is:global>
+main:has(> .post-sidebar:not([hidden])) {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 804px);
+  column-gap: 44px;
+  max-width: 1380px;
+  padding-bottom: 0;
+  > .post { padding-bottom: 64px; }
+}
+.post-sidebar {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.post-sidebar strong { display: block; margin: 0 0 12px 12px; }
+.post-nav a {
+  display: block;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 8px;
+}
+.post-nav .sub { padding-left: 28px; }
+.post-nav a:hover { color: var(--link); text-decoration: underline; }
+.post-nav a[aria-current] {
+  background: color-mix(in srgb, var(--link) 9%, var(--bg));
+  color: var(--link);
+  font-weight: 600;
+}
+.post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 .post {
   :is(figure, h2, h3) { scroll-margin-top: 24px; }
   .contents { margin: 12px 0; }
@@ -69,8 +158,6 @@ const { before, after, minutes, byline, contents, summary, findings } =
   summary { width: fit-content; }
   button { font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
   :is(summary, button):hover { text-decoration: underline; }
-  nav a { display: block; width: fit-content; padding-block: 5px; }
-  nav .sub { margin-left: 20px; }
   aside { margin-top: 24px; }
   .table-view {
     width: 96vw;
