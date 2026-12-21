@@ -5,7 +5,15 @@
     const asleep = Math.random() < 0.5;
     const frames = asleep ? [4] : [1, 2, 3];
     const source = pose => `/mascots/${name.toLowerCase()}-${pose}.svg`;
-    document.getElementById("mascot-icon").href = source(frames[0]);
+    // Keep the sleeping slug stable for crawlers that render JavaScript.
+    const interaction = new AbortController();
+    function showMascotIcon() {
+      document.getElementById("mascot-icon").href = source(frames[0]);
+      interaction.abort();
+    }
+    for (const event of ["pointermove", "pointerdown", "keydown"]) {
+      window.addEventListener(event, showMascotIcon, { signal: interaction.signal });
+    }
 
     const portrait = document.querySelector(".portrait");
     const spots = ["theme", "left", "right"];
