@@ -28,7 +28,7 @@ const { before, after, minutes, contents, summary, findings } =
         <div class="reading">
           <progress aria-label="Reading progress" max="100" value="0"></progress>
           <span class="percent">0%</span>
-          <span>{minutes} min read</span>
+          <span class="time-left">{minutes} min left</span>
         </div>
       </nav>
     </details>
@@ -56,6 +56,7 @@ const { before, after, minutes, contents, summary, findings } =
     const progress = nav.querySelector("progress")!;
     const percent = nav.querySelector<HTMLElement>(".percent")!;
     const remaining = details.querySelector<HTMLElement>(".remaining")!;
+    const timeLeft = nav.querySelector<HTMLElement>(".time-left")!;
     const minutes = Number(remaining.dataset.minutes);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const groups = new Map<HTMLAnchorElement, HTMLElement>();
@@ -135,15 +136,18 @@ const { before, after, minutes, contents, summary, findings } =
     let distance = 0;
     const highlight = () => {
       const atEnd = scrollY >= distance - 1;
-      const value = distance <= 0 ? 100 : Math.max(0, Math.min(100, Math.round(100 * scrollY / distance)));
-      const left = atEnd ? 0 : Math.max(1, Math.ceil(minutes * (1 - scrollY / distance)));
-      const time = left + " min left";
-      if (remaining.textContent !== time) remaining.textContent = time;
+      const value = atEnd ? 100 : Math.max(0, 100 * scrollY / distance);
+      const time = Math.ceil(minutes * (100 - value) / 100) + " min left";
+      if (remaining.textContent !== time) {
+        remaining.textContent = time;
+        timeLeft.textContent = time;
+      }
       if (progress.value !== value) {
         progress.value = value;
-        percent.textContent = value + "%";
-        details.style.setProperty("--progress", value + "%");
+        const label = Math.round(value) + "%";
+        if (percent.textContent !== label) percent.textContent = label;
       }
+      if (!desktop.matches) details.style.setProperty("--progress", value + "%");
       const offset = desktop.matches ? 24 : 68;
       let index = positions.findLastIndex(y => y <= scrollY + offset + 8);
       // Several final headings can share the same scroll position.
