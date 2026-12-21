@@ -1,5 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+
+const posts = import.meta.glob("./blog/*.astro", { eager: true });
+const sources = import.meta.glob("./blog/*.astro", { query: "?raw", import: "default" });
+
+async function firstFigure(path) {
+  const source = await sources[path]();
+  const figure = source.match(/<figure\b[^>]*>([\s\S]*?)<\/figure>/i);
+  return figure?.[1].match(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+}
+
 ---
 
 <Base title="Blog | Eric Xu" description="Blog by Eric Xu.">
@@ -8,31 +18,36 @@ import Base from "../layouts/Base.astro";
     <h1>Blog</h1>
   </header>
   <section>
-    <article>
-      <a href="/blog/aires/" aria-label="Read AI+RES" tabindex="-1">
-        <picture>
-          <img data-plot src="/blog/aires/thumb.webp" width="700" height="419" alt="" />
-        </picture>
-      </a>
-      <div>
-        <h2><a href="/blog/aires/">AI+RES: sampling subseasonal weather extremes with an AI weather model</a></h2>
-        <p class="muted">Working paper, November 2026 · Not peer reviewed</p>
-        <p>Can rare-event sampling help an AI weather model forecast heat waves and cold outbreaks three weeks ahead?</p>
-      </div>
-    </article>
+    {Object.entries(posts).map(async ([path, post]) => {
+      const url = path.slice(1, -".astro".length) + "/";
+      const thumbnail = post.thumbnail ?? await firstFigure(path);
+      return (
+        <article>
+          {thumbnail && (
+            <a href={url} aria-label={post.title} tabindex="-1">
+              <picture>
+                <img data-plot src={thumbnail} alt="" />
+              </picture>
+            </a>
+          )}
+          <div>
+            <h2><a href={url}>{post.title}</a></h2>
+            {post.metadata && <p class="muted">{post.metadata}</p>}
+            {post.summary && <p>{post.summary}</p>}
+          </div>
+        </article>
+      );
+    })}
   </section>
 </Base>
 
 <style>
-  section { margin-top: 44px; }
   h2 {
     font-size: 19px;
     font-weight: 600;
     line-height: 1.35;
     margin: 0 0 8px;
     letter-spacing: -0.012em;
-    padding: 0;
-    border: none;
   }
   .muted { font-size: 14px; text-wrap: balance; }
   @media (max-width: 730px) {

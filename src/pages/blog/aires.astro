@@ -1,7 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
 
-const title = "AI+RES: sampling subseasonal weather extremes with an AI weather model";
+export const title = "AI+RES: sampling subseasonal weather extremes with an AI weather model";
+export const thumbnail = "/blog/aires/thumb.webp";
+export const metadata = "Working paper, November 2026 · Not peer reviewed";
+export const summary = "Can rare-event sampling help an AI weather model forecast heat waves and cold outbreaks three weeks ahead?";
 const description =
   "Working paper (not peer reviewed): rare-event sampling with FourCastNet 3 reaches seven observed heat and cold extremes three weeks ahead, tested on a 258-case hindcast against IFS and CFSv2.";
 
@@ -187,7 +190,7 @@ const cases = [
       <figcaption><strong>Figure 4.</strong> PNW heat dome and Winter Storm Elliott: walker trajectories with the 64 direct members dotted (left), density of the final anomaly (middle) and each member's value (right). All lines are 24-hour running means.</figcaption>
     </figure>
     <figure>
-      <a href="/blog/aires/maps.png"><img data-plot src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
+      <a href="/blog/aires/maps.png"><img src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
       <figcaption><strong>Figure 5.</strong> Event-week 2&nbsp;m temperature anomaly: ERA5, the AI+RES walker mean and weighted mean, and the direct mean. The box is the target region.</figcaption>
     </figure>
     <p>
@@ -361,25 +364,19 @@ const cases = [
   .back {
     margin-bottom: 28px;
   }
-  .label {
-    display: inline-block;
-    margin: 0 0 14px;
-    padding: 2px 10px;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    font-size: 0.8rem;
+  h1 {
+    font-size: clamp(30px, 4vw, 44px);
     font-weight: 600;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin-bottom: 16px;
+  }
+  .label, .note, .muted, figcaption, .tcap {
+    font-size: 14px;
     color: var(--muted);
   }
   .byline {
     margin: 4px 0 12px;
-  }
-  .note {
-    font-size: 0.92rem;
-    color: var(--muted);
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--rule);
   }
   figure {
     margin: 20px 0 24px;
@@ -389,8 +386,6 @@ const cases = [
     width: 100%;
     height: auto;
     background: #fff;
-    border-radius: 8px;
-    padding: 8px;
   }
   figure img.narrow {
     max-width: 420px;
@@ -398,9 +393,6 @@ const cases = [
   }
   figcaption {
     margin-top: 8px;
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: var(--muted);
   }
   .table-wrap {
     overflow-x: auto;
@@ -408,14 +400,11 @@ const cases = [
   }
   table {
     border-collapse: collapse;
-    font-size: 0.85rem;
+    font-size: 14px;
     line-height: 1.4;
     min-width: 100%;
   }
   .tcap {
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: var(--muted);
     margin: 16px 0 0;
   }
   table.num td:first-child {
@@ -424,7 +413,6 @@ const cases = [
   th,
   td {
     padding: 6px 10px 6px 0;
-    border-bottom: 1px solid var(--rule);
     text-align: left;
     vertical-align: top;
   }

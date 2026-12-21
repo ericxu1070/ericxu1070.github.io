@@ -206,15 +206,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     nav a:active { transform: scale(0.97); transition-duration: 80ms; }
   }
 
-  section { margin-top: 44px; }
-  h2 {
-    font-size: 28px;
-    letter-spacing: -0.025em;
-    line-height: 1.25;
-    margin-bottom: 16px;
-    padding: 0;
-    border: none;
-  }
   h3 { font-size: 19px; line-height: 1.35; margin: 0 0 8px; letter-spacing: -0.012em; }
   .research + h3 { margin-top: 32px; }
   .muted, figcaption { font-size: 14px; color: var(--muted); }
@@ -230,7 +221,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   :is(a, summary):active { opacity: 0.75; }
 
   @media (max-width: 730px) {
-    h2 { font-size: 25px; }
     header { display: block; position: relative; }
     .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; }
     header:has(img) h1 { margin-right: 96px; line-height: 80px; font-size: 30px; }
