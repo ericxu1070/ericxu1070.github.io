@@ -47,12 +47,6 @@ export function preparePost(markup) {
       }));
   });
 
-  const byline = querySelector(page, ".byline .muted") ?? querySelector(page, "time");
-  if (byline) {
-    const siblings = byline.parent.children;
-    siblings.splice(siblings.indexOf(byline) + 1, 0,
-      ...parse(`<span class="muted nowrap"> · ${minutes} min read</span>`).children);
-  }
   const first = headings[0];
   const source = [/^key findings$/i, /^(findings|conclusions?)$/i, /^abstract$/i, /^results$/i]
     .map(pattern => headings.find(h => pattern.test(text(h)))).find(Boolean);
@@ -72,5 +66,5 @@ export function preparePost(markup) {
     siblings.splice(siblings.indexOf(start), 0, ...parse("<!--post-nav-->").children);
   }
   const [before, after = ""] = renderSync(page).split("<!--post-nav-->");
-  return { before, after, minutes, byline: !!byline, contents, summary, findings: !!excerpt };
+  return { before, after, minutes, contents, summary, findings: !!excerpt };
 }

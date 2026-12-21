@@ -1,7 +1,7 @@
 ---
 import { preparePost } from "./post.js";
 
-const { before, after, minutes, byline, contents, summary, findings } =
+const { before, after, minutes, contents, summary, findings } =
   preparePost(await Astro.slots.render("default"));
 ---
 
@@ -12,19 +12,29 @@ const { before, after, minutes, byline, contents, summary, findings } =
 )}
 <div class="post">
   <Fragment set:html={before} />
-  {!byline && <p class="muted">{minutes} min read</p>}
   {contents.length > 1 && (
     <details class="contents">
-      <summary>Table of contents</summary>
+      <summary>
+        <span>Contents</span>
+        <strong class="current-section"></strong>
+      </summary>
       <nav class="post-nav" aria-label="Table of contents">
-        {contents.map(({ id, title, sub }) => (
-          <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }} set:html={title} />
-        ))}
+        <div class="post-links">
+          {contents.map(({ id, title, sub }) => (
+            <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }} set:html={title} />
+          ))}
+        </div>
+        <div class="reading">
+          <progress aria-label="Reading progress" max="100" value="0"></progress>
+          <span class="percent">0%</span>
+          <span>{minutes} min read</span>
+        </div>
       </nav>
     </details>
   )}
   {summary && <aside><h2>{findings ? "Key findings" : "Overview"}</h2><p set:html={summary} /></aside>}
   <Fragment set:html={after} />
+  {contents.length < 2 && <p class="muted">{minutes} min read</p>}
   <dialog class="table-view" aria-labelledby="table-title">
     <div class="table-tools">
       <strong id="table-title"></strong>
@@ -41,23 +51,63 @@ const { before, after, minutes, byline, contents, summary, findings } =
     const desktop = matchMedia("(min-width: 1024px)");
     const links = Array.from(nav.querySelectorAll("a"));
     const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+    const label = details.querySelector<HTMLElement>(".current-section")!;
+    const progress = nav.querySelector("progress")!;
+    const percent = nav.querySelector<HTMLElement>(".percent")!;
+    let parent: HTMLAnchorElement;
+    const parents = links.map(link => {
+      if (!link.classList.contains("sub") || !parent) parent = link;
+      return parent;
+    });
     let current: HTMLAnchorElement | undefined;
+
+    details.addEventListener("toggle", () => {
+      if (!details.open || desktop.matches) return;
+      if (details.getBoundingClientRect().top > 0) details.scrollIntoView();
+      const list = nav.querySelector<HTMLElement>(".post-links")!;
+      if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2);
+    });
+    nav.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        details.open = false;
+      }
+    });
+    details.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        details.open = false;
+        details.querySelector("summary")!.focus();
+      }
+    });
 
     const highlight = () => {
       const root = document.documentElement;
-      const atEnd = scrollY + innerHeight >= root.scrollHeight - 1;
-      let index = headings.findLastIndex(h => h.getBoundingClientRect().top <= 32);
+      const distance = root.scrollHeight - innerHeight;
+      const atEnd = scrollY >= distance - 1;
+      const value = distance <= 0 ? 100 : Math.max(0, Math.min(100, Math.round(100 * scrollY / distance)));
+      if (progress.value !== value) {
+        progress.value = value;
+        percent.textContent = value + "%";
+        details.style.setProperty("--progress", value + "%");
+      }
+      const offset = desktop.matches ? 24 : 68;
+      let index = headings.findLastIndex(h => h.getBoundingClientRect().top <= offset + 8);
       // Several final headings can share the same scroll position.
       if (atEnd) {
         const target = links.findIndex(link => link.hash === location.hash);
-        if (target >= 0 && headings[target].getBoundingClientRect().top >= 23) index = target;
+        if (target >= 0 && headings[target].getBoundingClientRect().top >= offset - 1) index = target;
         else if (scrollY > 0) index = links.length - 1;
       }
-      const active = links[Math.max(0, index)];
+      index = Math.max(0, index);
+      const active = links[index];
       if (current === active) return;
       current?.removeAttribute("aria-current");
       active.setAttribute("aria-current", "location");
       current = active;
+      label.textContent = active.textContent;
+      links.forEach((link, i) => {
+        link.hidden = link !== parents[i] && parents[i] !== parents[index];
+        link.classList.toggle("current-parent", link === parents[index]);
+      });
       if (desktop.matches) {
         const top = active.offsetTop;
         const bottom = top + active.offsetHeight;
@@ -68,6 +118,7 @@ const { before, after, minutes, byline, contents, summary, findings } =
     };
 
     const layout = () => {
+      details.open = false;
       sidebar.hidden = !desktop.matches;
       details.hidden = desktop.matches;
       (desktop.matches ? sidebar : details).append(nav);
@@ -82,6 +133,7 @@ const { before, after, minutes, byline, contents, summary, findings } =
     window.addEventListener("resize", highlight);
     window.addEventListener("hashchange", highlight);
     window.addEventListener("pageshow", highlight);
+    new ResizeObserver(highlight).observe(document.querySelector(".post")!);
   }
 
   const dialog = document.querySelector<HTMLDialogElement>(".table-view");
@@ -117,13 +169,15 @@ const { before, after, minutes, byline, contents, summary, findings } =
 </script>
 
 <style is:global>
+main:has(> .post-sidebar) {
+  padding-bottom: 0;
+  > .post { padding-bottom: 64px; }
+}
 main:has(> .post-sidebar:not([hidden])) {
   display: grid;
   grid-template-columns: 220px minmax(0, 804px);
   column-gap: 44px;
   max-width: 1380px;
-  padding-bottom: 0;
-  > .post { padding-bottom: 64px; }
 }
 .post-sidebar {
   position: sticky;
@@ -135,7 +189,7 @@ main:has(> .post-sidebar:not([hidden])) {
   line-height: 1.4;
 }
 .post-sidebar strong { display: block; margin: 0 0 12px 12px; }
-.post-nav a {
+.post-nav a:where(:not([hidden])) {
   display: block;
   padding: 6px 12px;
   overflow-wrap: anywhere;
@@ -143,7 +197,8 @@ main:has(> .post-sidebar:not([hidden])) {
   text-decoration: none;
   border-radius: 8px;
 }
-.post-nav .sub { padding-left: 28px; }
+.post-nav .sub { padding-left: 28px; text-wrap: pretty; }
+.post-nav a.current-parent { color: var(--heading); font-weight: 600; }
 .post-nav a:hover { color: var(--link); text-decoration: underline; }
 .post-nav a[aria-current] {
   background: color-mix(in srgb, var(--link) 9%, var(--bg));
@@ -151,12 +206,83 @@ main:has(> .post-sidebar:not([hidden])) {
   font-weight: 600;
 }
 .post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.reading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 16px 12px 4px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.reading progress {
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--rule);
+}
+.reading progress::-webkit-progress-bar { background: var(--rule); }
+.reading progress::-webkit-progress-value { background: var(--link); }
+.reading progress::-moz-progress-bar { background: var(--link); }
 .post {
   :is(figure, h2, h3) { scroll-margin-top: 24px; }
-  .contents { margin: 12px 0; }
-  summary, button { cursor: pointer; color: var(--link); line-height: 44px; }
-  summary { width: fit-content; }
-  button { font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
+  .contents {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    margin: 12px 0;
+    background: var(--bg);
+  }
+  .contents summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--link);
+  }
+  .contents summary::-webkit-details-marker { display: none; }
+  .contents summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    flex: none;
+    margin: 0 6px 4px auto;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+  .contents[open] summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+  .current-section { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .contents::after {
+    content: "";
+    display: block;
+    height: 2px;
+    background: linear-gradient(to right, var(--link) var(--progress, 0%), var(--rule) 0);
+  }
+  .contents .post-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 8px 0 0;
+    max-height: min(75dvh, calc(100dvh - 60px));
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 12px 16px -16px rgb(0 0 0 / 35%);
+  }
+  .contents .post-nav a { padding-block: 11px; }
+  .contents .post-links { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+  .contents .reading { padding-block: 10px; }
+  @media (max-width: 1023px) {
+    &:has(.contents) :is(figure, h2, h3) { scroll-margin-top: 68px; }
+  }
+  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
   :is(summary, button):hover { text-decoration: underline; }
   aside { margin-top: 24px; }
   .table-view {
