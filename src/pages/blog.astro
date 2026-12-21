@@ -1,15 +1,8 @@
 ---
+import BlogThumbnail from "../components/BlogThumbnail.astro";
 import Base from "../layouts/Base.astro";
 
 const posts = import.meta.glob("./blog/*.astro", { eager: true });
-const sources = import.meta.glob("./blog/*.astro", { query: "?raw", import: "default" });
-
-async function firstFigure(path) {
-  const source = await sources[path]();
-  const figure = source.match(/<figure\b[^>]*>([\s\S]*?)<\/figure>/i);
-  return figure?.[1].match(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
-}
-
 ---
 
 <Base title="Blog | Eric Xu" description="Blog by Eric Xu.">
@@ -18,18 +11,12 @@ async function firstFigure(path) {
     <h1>Blog</h1>
   </header>
   <section>
-    {Object.entries(posts).map(async ([path, post]) => {
+    {Object.entries(posts).map(([path, post]) => {
       const url = path.slice(1, -".astro".length) + "/";
-      const thumbnail = post.thumbnail ?? await firstFigure(path);
+      const Post = post.default;
       return (
         <article>
-          {thumbnail && (
-            <a href={url} aria-label={post.title} tabindex="-1">
-              <picture>
-                <img data-plot src={thumbnail} alt="" />
-              </picture>
-            </a>
-          )}
+          <BlogThumbnail post={post} url={url}><Post /></BlogThumbnail>
           <div>
             <h2><a href={url}>{post.title}</a></h2>
             {post.metadata && <p class="muted">{post.metadata}</p>}

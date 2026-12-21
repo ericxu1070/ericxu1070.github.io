@@ -1,0 +1,24 @@
+---
+import { parse } from "ultrahtml";
+import { querySelector } from "ultrahtml/selector";
+
+const { post, url } = Astro.props;
+let src = post.thumbnail;
+if (src == null) {
+  const page = parse(await Astro.slots.render("default"));
+  const image = querySelector(page, "figure img");
+  src = image?.attributes.src?.replaceAll("&amp;", "&");
+}
+if (src) {
+  const imageUrl = new URL(src, new URL(url, Astro.url));
+  if (imageUrl.origin === Astro.url.origin) src = imageUrl.pathname + imageUrl.search + imageUrl.hash;
+}
+---
+
+{src && (
+  <a href={url} aria-label={post.title} tabindex="-1">
+    <picture>
+      <img data-plot src={src} alt="" />
+    </picture>
+  </a>
+)}
