@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="10" fill="#1a4fa0"/>
-  <text x="32" y="46" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="42" fill="#ffffff">E</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <path fill="#286bc1" stroke="#fdfdfb" d="M8 28C-1 28-2 15 5 13Q5 8 10 8C14-2 27 2 26 12C34 14 33 28 24 28Z"/>
+  <path fill="#fff" d="M9 26C1 25 4 11 11 13Q13 14 16 13C24 10 28 26 19 26Z"/>
+  <circle cx="9" cy="18" r="2"/>
+  <circle cx="18" cy="18" r="2"/>
+  <path fill="#efa136" d="M10 21Q14 18 17 21L13.5 25Z"/>
+  <path fill="#97ccff" d="M24 19Q23 26 31 17Z"/>
 </svg>
