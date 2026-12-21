@@ -1,0 +1,47 @@
+---
+import { parse } from "ultrahtml";
+import { querySelector } from "ultrahtml/selector";
+import { readingTime } from "./post.js";
+
+const { post, url } = Astro.props;
+const page = parse(await Astro.slots.render("default"));
+const minutes = readingTime(querySelector(page, "main") ?? page);
+let src = post.thumbnail;
+if (src == null) {
+  const image = querySelector(page, "figure img");
+  src = image?.attributes.src?.replaceAll("&amp;", "&");
+}
+if (src) {
+  const imageUrl = new URL(src, new URL(url, Astro.url));
+  if (imageUrl.origin === Astro.url.origin) src = imageUrl.pathname + imageUrl.search + imageUrl.hash;
+}
+---
+
+<article>
+  {src && (
+    <a href={url} aria-label={post.title} tabindex="-1">
+      <picture>
+        <img data-plot src={src} alt="" />
+      </picture>
+    </a>
+  )}
+  <div>
+    <h2><a href={url}>{post.title}</a></h2>
+    <p class="muted">{post.metadata && `${post.metadata} · `}<span class="nowrap">{minutes} min read</span></p>
+    {post.summary && <p>{post.summary}</p>}
+  </div>
+</article>
+
+<style>
+  h2 {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    letter-spacing: -0.012em;
+  }
+  .muted { font-size: 14px; text-wrap: balance; }
+  @media (max-width: 730px) {
+    h2 { text-wrap: balance; }
+  }
+</style>

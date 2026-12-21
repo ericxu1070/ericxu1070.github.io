@@ -1,0 +1,133 @@
+---
+import { preparePost } from "./post.js";
+
+const { before, after, minutes, byline, contents, summary, findings } =
+  preparePost(await Astro.slots.render("default"));
+---
+
+<div class="post">
+  <Fragment set:html={before} />
+  {!byline && <p class="muted">{minutes} min read</p>}
+  {contents.length > 1 && (
+    <details class="contents">
+      <summary>Table of contents</summary>
+      <nav aria-label="Table of contents">
+        {contents.map(({ id, title, sub }) => (
+          <a href={`#${id}`} class:list={{ sub }} set:html={title} />
+        ))}
+      </nav>
+    </details>
+  )}
+  {summary && <aside><h2>{findings ? "Key findings" : "Overview"}</h2><p set:html={summary} /></aside>}
+  <Fragment set:html={after} />
+  <dialog class="table-view" aria-labelledby="table-title">
+    <div class="table-tools">
+      <strong id="table-title"></strong>
+      <button type="button" autofocus>Close</button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".table-view");
+  if (dialog) {
+    dialog.querySelector("button")!.onclick = () => dialog.close();
+    document.querySelectorAll<HTMLTableElement>(".post table").forEach((table, i) => {
+      let wrap = table.closest<HTMLElement>(".table-wrap");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "table-wrap";
+        wrap.tabIndex = 0;
+        table.before(wrap);
+        wrap.append(table);
+      }
+      const label = table.caption?.textContent || `Table ${i + 1}`;
+      const expand = document.createElement("button");
+      expand.type = "button";
+      expand.textContent = "Expand table";
+      expand.setAttribute("aria-label", `Expand table ${i + 1}`);
+      expand.setAttribute("aria-haspopup", "dialog");
+      wrap.before(expand);
+      expand.onclick = () => {
+        dialog.querySelector("strong")!.textContent = label;
+        dialog.append(wrap);
+        dialog.onclose = () => {
+          expand.after(wrap);
+          expand.focus({ preventScroll: true });
+        };
+        dialog.showModal();
+      };
+    });
+  }
+</script>
+
+<style is:global>
+.post {
+  :is(figure, h2, h3) { scroll-margin-top: 24px; }
+  .contents { margin: 12px 0; }
+  summary, button { cursor: pointer; color: var(--link); line-height: 44px; }
+  summary { width: fit-content; }
+  button { font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
+  :is(summary, button):hover { text-decoration: underline; }
+  nav a { display: block; width: fit-content; padding-block: 5px; }
+  nav .sub { margin-left: 20px; }
+  aside { margin-top: 24px; }
+  .table-view {
+    width: 96vw;
+    max-width: none;
+    max-height: 96dvh;
+    border: none;
+    border-radius: 12px;
+    padding: 0 16px 16px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .table-view::backdrop { background: rgb(0 0 0 / 60%); }
+  .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .table-view .table-wrap { max-height: calc(96dvh - 72px); margin: 0; }
+  @media (max-width: 730px) {
+    .table-view { width: 100vw; max-height: 100dvh; padding: 0; border-radius: 0; }
+    .table-view .table-wrap { max-height: calc(100dvh - 48px); }
+    .table-tools { padding-inline: 12px; }
+    .table-view :is(th, td) { padding-inline: 6px; }
+  }
+  .table-view thead th { position: sticky; top: 0; z-index: 1; }
+  .table-view thead th:first-child { z-index: 2; }
+  .tcap { margin: 24px 0 0; }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0 24px;
+  }
+  .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  table {
+    width: 100%;
+    border-spacing: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  th, td {
+    padding: 10px 8px;
+    background: var(--row, var(--bg));
+    border-bottom: 1px solid var(--rule);
+  }
+  thead { --row: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+  tbody tr:nth-child(even) { --row: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
+  th { font-weight: 600; }
+  th:first-child {
+    position: sticky;
+    left: 0;
+    border-right: 1px solid var(--rule);
+  }
+  .num th:first-child { min-width: 9em; }
+  @media (max-width: 480px) {
+    table:not(.num) { table-layout: fixed; overflow-wrap: anywhere; }
+    table:not(.num) :is(th, td) { padding-inline: 4px; font-size: 13px; }
+  }
+  .num :is(th, td):not(:first-child) {
+    white-space: nowrap;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+</style>

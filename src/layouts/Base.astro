@@ -1,4 +1,6 @@
 ---
+import PostContent from "../components/PostContent.astro";
+
 const { title = "Eric Xu", description } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -76,7 +78,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       });
     </script>
     <main>
-      <slot />
+      {/^\/blog\/[^/]+\/?$/.test(Astro.url.pathname) ? <PostContent><slot /></PostContent> : <slot />}
     </main>
     <dialog id="viewer" aria-label="Image viewer">
       <div class="tools">

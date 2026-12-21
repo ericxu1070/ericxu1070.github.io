@@ -34,6 +34,14 @@ const cases = [
   </p>
 
   <section>
+    <h2>Key findings</h2>
+    <ul>
+      <li>For seven heat waves and cold outbreaks, 28 to 50 of 64 AI+RES simulations reached the observed anomaly at a 21-day lead. Direct sampling reached it in 0 to 5 of 64 simulations (Figure 3).</li>
+      <li>Across 258 mostly ordinary weeks, AI+RES raised more false alarms. The plain FourCastNet&nbsp;3 ensemble performed about as well as ECMWF IFS for everyday forecasts (Figure 6).</li>
+    </ul>
+  </section>
+
+  <section>
     <h2>Abstract</h2>
     <p>
       We test AI plus rare event sampling (AI+RES) with FourCastNet&nbsp;3 at a 21-day lead. We nudge ensemble members to our selected extremes and keep weights, so we can still get a probability. On seven
@@ -376,6 +384,7 @@ const cases = [
     color: var(--muted);
   }
   .byline {
+    text-wrap: pretty;
     margin: 4px 0 12px;
   }
   figure {
@@ -393,42 +402,6 @@ const cases = [
   }
   figcaption {
     margin-top: 8px;
-  }
-  .tcap { margin: 24px 0 0; }
-  .table-wrap {
-    overflow-x: auto;
-    margin: 12px 0 24px;
-  }
-  .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
-  table {
-    width: 100%;
-    border-spacing: 0;
-    font-size: 14px;
-    line-height: 1.4;
-    text-align: left;
-  }
-  th, td {
-    padding: 10px 8px;
-    background: var(--row, var(--bg));
-    border-bottom: 1px solid var(--rule);
-  }
-  thead { --row: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
-  tbody tr:nth-child(even) { --row: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
-  th { font-weight: 600; }
-  th:first-child {
-    position: sticky;
-    left: 0;
-    border-right: 1px solid var(--rule);
-  }
-  .num th:first-child { min-width: 9em; }
-  @media (max-width: 480px) {
-    table:not(.num) { table-layout: fixed; overflow-wrap: anywhere; }
-    table:not(.num) :is(th, td) { padding-inline: 4px; font-size: 13px; }
-  }
-  .num :is(th, td):not(:first-child) {
-    white-space: nowrap;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
   }
   .ctrl { color: var(--muted); }
   .refs li {
