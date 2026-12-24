@@ -23,6 +23,9 @@ export function preparePost(markup) {
     return el.attributes.id = id;
   }
 
+  const byline = querySelector(page, ".byline time");
+  byline?.children.push(...parse(` · ${minutes} min read`).children);
+
   const headings = querySelectorAll(page, "h2, h3");
   const contents = headings.map(el => {
     const title = text(el);
@@ -43,7 +46,7 @@ export function preparePost(markup) {
     node.value = node.value.replace(/\bFig(?:ure)?s?\.?(?:\s|&nbsp;)+\d+(?:(?:\s|&nbsp;)*(?:to|and|,|–|-)(?:\s|&nbsp;)*\d+)*/gi,
       ref => ref.replace(/^(?:\D+)?(\d+)|(\d+)/g, (label, first, next) => {
         const id = figures.get(first || next);
-        return id ? `<a href="#${encodeURIComponent(id)}">${label}</a>` : label;
+        return id ? `<a class="nowrap" href="#${encodeURIComponent(id)}">${label}</a>` : label;
       }));
   });
 
@@ -66,5 +69,5 @@ export function preparePost(markup) {
     siblings.splice(siblings.indexOf(start), 0, ...parse("<!--post-nav-->").children);
   }
   const [before, after = ""] = renderSync(page).split("<!--post-nav-->");
-  return { before, after, minutes, contents, summary, findings: !!excerpt };
+  return { before, after, minutes, contents, summary, findings: !!excerpt, byline };
 }

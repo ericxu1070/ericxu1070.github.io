@@ -27,7 +27,7 @@ const cases = [
   <h1>{title}</h1>
   <p class="byline">
     Eric Xu, with Moein Darman and Ashesh Chattopadhyay<br />
-    <span class="muted">TACS Lab, UC Santa Cruz · November 2026</span>
+    <span class="muted">TACS Lab, UC Santa Cruz · <time class="nowrap" datetime="2026-11">November 2026</time></span>
   </p>
   <p class="note">
     A full paper is in preparation for <em>JGR: Machine Learning and Computation</em>. Every case
@@ -37,7 +37,7 @@ const cases = [
   <section>
     <h2>Key findings</h2>
     <ul>
-      <li>For seven heat waves and cold outbreaks, 28 to 50 of 64 AI+RES simulations reached the observed anomaly at a 21-day lead. Direct sampling reached it in 0 to 5 of 64 simulations (Figure 3).</li>
+      <li>For seven heat waves and cold outbreaks, 28&nbsp;to&nbsp;50 of 64 AI+RES simulations reached the observed anomaly at a 21-day lead. Direct sampling reached it in 0&nbsp;to&nbsp;5 of 64 simulations (Figure 3).</li>
       <li>Across 258 mostly ordinary weeks, AI+RES raised more false alarms. The plain FourCastNet&nbsp;3 ensemble performed about as well as ECMWF IFS for everyday forecasts (Figure 6).</li>
     </ul>
   </section>
@@ -46,8 +46,8 @@ const cases = [
     <h2>Abstract</h2>
     <p>
       We test AI plus rare event sampling (AI+RES) with FourCastNet&nbsp;3 at a 21-day lead. We nudge ensemble members to our selected extremes and keep weights, so we can still get a probability. On seven
-      observed heat and cold extremes, 28 to 50 of 64 AI+RES walkers reach the observed temperature
-      anomaly, against 0 to 5 of 64 plain members. In a 258-case hindcast of mostly normal weeks, the
+      observed heat and cold extremes, 28&nbsp;to&nbsp;50 of 64 AI+RES walkers reach the observed temperature
+      anomaly, against 0&nbsp;to&nbsp;5 of 64 plain members. In a 258-case hindcast of mostly normal weeks, the
       plain FourCastNet&nbsp;3 ensemble is the better everyday forecast and is level with the ECMWF IFS
       ensemble. AI+RES gives more false alarms on ordinary weeks.
     </p>
@@ -221,7 +221,7 @@ const cases = [
     <h3>A 258-case hindcast</h3>
     <p>
       The seven extremes are cherry-picked to showcase the skill on the most extreme events. We ran a 258-case hindcast to see how the method does operationally and on normal weeks, all at a 21-day lead. 120 cases are consecutive days, with peaks from
-      7 July to 3 November 2026, which is kind of an operational test. The ones from October on were
+      7&nbsp;July to 3&nbsp;November 2026, which is kind of an operational test. The ones from October on were
       steered cold and the rest were steered warm. Another 120 are random days from 2018 on, 60 in summer
       steered warm and 60 in winter steered cold. There were not enough cold events in the random winter
       dates, so we added 18 more cold weeks from 2017 to 2025, also steered cold. Most of these weeks are normal
@@ -341,14 +341,13 @@ const cases = [
     <h2>References</h2>
     <ol>
       <li>Bonev, B., et al. (2025). FourCastNet 3: A geometric approach to probabilistic machine-learning weather forecasting at scale. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2507.12144">arXiv:2507.12144</a>.</li>
-      <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em>, 146(730), 1999–2049. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>.</li>
+      <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <em>Quarterly Journal of the Royal Meteorological Society</em>, 146(730), <span class="nowrap">1999–2049</span>. <a target="_blank" rel="noopener" href="https://doi.org/10.1002/qj.3803">doi:10.1002/qj.3803</a>.</li>
       <li>Lancelin, A., Wikner, A., Dubus, L., Le Priol, C., Abbot, D. S., Bouchet, F., Hassanzadeh, P., &amp; Weare, J. (2026). AI-boosted rare event sampling to characterize extreme weather. <em>Physical Review Letters</em>. <a target="_blank" rel="noopener" href="https://doi.org/10.1103/b1gc-9c2q">doi:10.1103/b1gc-9c2q</a>.</li>
-      <li>Price, I., et al. (2025). Probabilistic weather forecasting with machine learning. <em>Nature</em>, 637, 84–90. <a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a>.</li>
-      <li>Saha, S., et al. (2014). The NCEP Climate Forecast System version 2. <em>Journal of Climate</em>, 27(6), 2185–2208. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/JCLI-D-12-00823.1">doi:10.1175/JCLI-D-12-00823.1</a>.</li>
-      <li>Vitart, F., et al. (2017). The Subseasonal to Seasonal (S2S) Prediction Project database. <em>Bulletin of the American Meteorological Society</em>, 98(1), 163–173. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/BAMS-D-16-0017.1">doi:10.1175/BAMS-D-16-0017.1</a>.</li>
+      <li>Price, I., et al. (2025). Probabilistic weather forecasting with machine learning. <em>Nature</em>, 637, <span class="nowrap">84–90</span>. <a target="_blank" rel="noopener" href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a>.</li>
+      <li>Saha, S., et al. (2014). The NCEP Climate Forecast System version 2. <em>Journal of Climate</em>, 27(6), <span class="nowrap">2185–2208</span>. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/JCLI-D-12-00823.1">doi:10.1175/JCLI-D-12-00823.1</a>.</li>
+      <li>Vitart, F., et al. (2017). The Subseasonal to Seasonal (S2S) Prediction Project database. <em>Bulletin of the American Meteorological Society</em>, 98(1), <span class="nowrap">163–173</span>. <a target="_blank" rel="noopener" href="https://doi.org/10.1175/BAMS-D-16-0017.1">doi:10.1175/BAMS-D-16-0017.1</a>.</li>
     </ol>
   </section>
-
 
   <script>
     const back = document.querySelector<HTMLAnchorElement>(".back a")!;
@@ -371,45 +370,5 @@ const cases = [
 </Base>
 
 <style>
-  .back {
-    margin-bottom: 28px;
-  }
-  .back a { display: inline-flex; align-items: center; gap: 6px; }
-  h1 {
-    font-size: clamp(30px, 4vw, 44px);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-    margin-bottom: 16px;
-  }
-  .label, .note, .muted, figcaption, .tcap {
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .byline {
-    text-wrap: pretty;
-    margin: 4px 0 12px;
-  }
-  figure {
-    margin: 20px 0 24px;
-  }
-  figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-    background: #fff;
-  }
-  figure img.narrow {
-    max-width: 420px;
-    margin: 0 auto;
-  }
-  figcaption {
-    margin-top: 8px;
-  }
-  .ctrl { color: var(--muted); }
-  .refs li {
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-    overflow-wrap: anywhere;
-  }
+  .ctrl, .ctrl th { color: var(--muted); }
 </style>

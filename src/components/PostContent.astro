@@ -1,7 +1,7 @@
 ---
 import { preparePost } from "./post.js";
 
-const { before, after, minutes, contents, summary, findings } =
+const { before, after, minutes, contents, summary, findings, byline } =
   preparePost(await Astro.slots.render("default"));
 ---
 
@@ -35,15 +35,18 @@ const { before, after, minutes, contents, summary, findings } =
     <script is:inline>
       // Pick the layout before first paint, so the article does not jump when the module script runs.
       {
-        const desktop = matchMedia("(min-width: 1024px)").matches;
-        document.querySelector(".post-sidebar").hidden = !desktop;
-        document.querySelector(".post .contents").hidden = desktop;
+        const desktop = matchMedia("(min-width: 1024px) and (hover: hover)").matches;
+        const sidebar = document.querySelector(".post-sidebar");
+        const details = document.querySelector(".post .contents");
+        sidebar.hidden = !desktop;
+        details.hidden = desktop;
+        if (desktop) sidebar.append(details.querySelector(".post-nav"));
       }
     </script>
   )}
   {summary && <aside><h2>{findings ? "Key findings" : "Overview"}</h2><p set:html={summary} /></aside>}
   <Fragment set:html={after} />
-  {contents.length < 2 && <p class="muted">{minutes} min read</p>}
+  {contents.length < 2 && !byline && <p class="muted">{minutes} min read</p>}
   <dialog class="table-view" aria-labelledby="table-title">
     <div class="table-tools">
       <strong id="table-title"></strong>
@@ -55,7 +58,7 @@ const { before, after, minutes, contents, summary, findings } =
 <script>
   const sidebar = document.querySelector<HTMLElement>(".post-sidebar");
   const details = document.querySelector<HTMLDetailsElement>(".post .contents");
-  const nav = details?.querySelector<HTMLElement>(".post-nav");
+  const nav = document.querySelector<HTMLElement>(".post-nav");
   if (sidebar && details && nav) {
     const desktop = matchMedia("(min-width: 1024px) and (hover: hover)");
     const covers = matchMedia("(max-width: 1559px)"); // The open panel would sit on the article.
@@ -249,10 +252,7 @@ const { before, after, minutes, contents, summary, findings } =
 </script>
 
 <style is:global>
-main:has(> .post-sidebar) {
-  padding-bottom: 0;
-  > .post { padding-bottom: 64px; }
-}
+main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
 .post-nav a {
   display: block;
   overflow-wrap: anywhere;
@@ -371,14 +371,83 @@ main:has(> .post-sidebar) {
 .reading progress::-webkit-progress-bar { background: var(--rule); }
 .reading progress::-webkit-progress-value { background: var(--link); }
 .reading progress::-moz-progress-bar { background: var(--link); }
+@keyframes landed { 0% { opacity: 1; transform: scaleX(.3); } 14%, 60% { opacity: 1; transform: none; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 .post {
+  --gutter: 16px;
+  --text: 660px;
+  /* Figures and tables break out of the text column; the gutter keeps them clear of the rail's ticks. */
+  --wide: min(960px, 100vw - 2 * var(--gutter));
+  max-width: calc(var(--text) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 24px var(--gutter) 64px;
+  font-size: 16px;
+  line-height: 1.6;
+  @media (min-width: 768px) { --gutter: 56px; padding-block: 48px 96px; font-size: 17px; line-height: 1.62; }
+  @media (min-width: 1024px) { --gutter: 72px; }
+
+  .back { margin-bottom: 28px; font-size: 15px; }
+  .back a { display: inline-flex; align-items: center; gap: 6px; }
+  h1 {
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+    margin-bottom: 20px;
+  }
+  h2 { font-size: 26px; font-weight: 600; letter-spacing: -.018em; line-height: 1.2; margin: 56px 0 14px; }
+  h3 { font-size: 19px; letter-spacing: -.01em; line-height: 1.35; margin: 44px 0 10px; }
+  h2 + h3 { margin-top: 0; }
+  p { margin-bottom: 1.15em; }
+  p, li, figcaption { text-wrap: pretty; }
+  :is(ul, ol) { margin-bottom: 1.15em; padding-left: 1.15em; }
+  li { margin-bottom: .6em; padding-left: .15em; }
+  li::marker { color: var(--muted); }
+  img { max-width: 100%; height: auto; }
+  pre { overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  .label, .note, .byline .muted, figcaption, .tcap { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .byline { margin-bottom: 12px; }
+  .refs ol { padding-left: 1.6em; }
+  .refs li { font-size: 14px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
+
+  :is(figure, .table-wrap) { width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
+  figure { margin-block: 36px 40px; }
+  :is(h2, h3) + figure { margin-top: 20px; }
+  @media (max-width: 767px) { figure { --wide: 100vw; } }
+  figure img { display: block; width: 100%; background: #fff; }
+  figure img.narrow { max-width: 560px; margin: 0 auto; }
+  figcaption { max-width: min(var(--text), 100vw - 2 * var(--gutter)); margin: 14px auto 0; }
+  :is(figcaption, .tcap) strong { color: var(--heading); font-weight: 600; }
+
+  /* The rail's tick appears beside the heading or caption you jumped to. */
+  @media (min-width: 1024px) {
+    h2, h3, figcaption { position: relative; }
+    :is(h2, h3):target::before, figure:target figcaption::before {
+      content: "";
+      position: absolute;
+      left: -40px;
+      top: calc(.6em - 1px);
+      width: 28px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--link);
+      transform-origin: left;
+      opacity: 0;
+      animation: landed 1400ms cubic-bezier(.2, 0, 0, 1);
+      @media (prefers-reduced-motion: reduce) { animation-timing-function: step-end; }
+    }
+  }
+
   :is(figure, h2, h3) { scroll-margin-top: 24px; }
   .contents {
     position: sticky;
     top: 0;
     z-index: 3;
-    margin: 12px 0;
+    /* Full width, so wide figures do not show beside it. */
+    --edge: calc((100vw - min(var(--text), 100vw - 2 * var(--gutter))) / 2);
+    width: 100vw;
+    margin: 12px calc((100% - 100vw) / 2);
     background: var(--bg);
     box-shadow: inset 0 -2px var(--rule);
   }
@@ -387,6 +456,7 @@ main:has(> .post-sidebar) {
     align-items: center;
     gap: 10px;
     min-height: 48px;
+    padding-inline: var(--edge);
     cursor: pointer;
     font-size: 14px;
     color: var(--link);
@@ -422,7 +492,7 @@ main:has(> .post-sidebar) {
   .contents .post-nav {
     position: absolute;
     inset: 100% 0 auto;
-    padding: 8px 0 0;
+    padding: 8px calc(var(--edge) - 12px) 0;
     max-height: min(75dvh, calc(100dvh - 60px));
     display: flex;
     flex-direction: column;
@@ -441,12 +511,13 @@ main:has(> .post-sidebar) {
   .contents .post-links { position: relative; overflow-y: auto; overscroll-behavior: contain; }
   .contents .reading { padding-block: 10px; }
   &:has(> .contents:not([hidden])) :is(figure, h2, h3) { scroll-margin-top: 68px; }
-  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
+  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 14px; }
+  --button: 36px;
+  @media (pointer: coarse) { --button: 44px; }
   :is(summary, button):hover { text-decoration: underline; }
-  aside { margin-top: 24px; }
   .table-view {
-    width: 96vw;
-    max-width: none;
+    width: fit-content;
+    max-width: 96vw;
     max-height: 96dvh;
     border: none;
     border-radius: 12px;
@@ -456,50 +527,56 @@ main:has(> .post-sidebar) {
   }
   .table-view::backdrop { background: rgb(0 0 0 / 60%); }
   .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .table-view .table-wrap { max-height: calc(96dvh - 72px); margin: 0; }
+  .table-view .table-wrap { width: auto; max-height: calc(96dvh - 72px); margin: 0; }
+  @media (min-width: 1200px) { .table-view table { font-size: 16px; } }
   @media (max-width: 730px) {
-    .table-view { width: 100vw; max-height: 100dvh; padding: 0; border-radius: 0; }
+    .table-view { width: 100vw; max-width: none; max-height: 100dvh; border-radius: 0; }
     .table-view .table-wrap { max-height: calc(100dvh - 48px); }
-    .table-tools { padding-inline: 12px; }
-    .table-view :is(th, td) { padding-inline: 6px; }
   }
   .table-view thead th { position: sticky; top: 0; z-index: 1; }
   .table-view thead th:first-child { z-index: 2; }
-  .tcap { margin: 24px 0 0; }
+  .tcap { margin: 40px 0 0; }
+  .tcap + .table-wrap { margin-top: calc(var(--button) + 8px); } /* Holds the place of the Expand button. */
+  .tcap + button { display: block; }
   .table-wrap {
     overflow-x: auto;
-    margin: 12px 0 24px;
+    margin-block: 8px 40px;
   }
   .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   table {
     width: 100%;
     border-spacing: 0;
+    border-block: 1.5px solid var(--heading);
     font-size: 14px;
     line-height: 1.4;
+    font-variant-numeric: tabular-nums;
     text-align: left;
   }
   th, td {
-    padding: 10px 8px;
-    background: var(--row, var(--bg));
-    border-bottom: 1px solid var(--rule);
+    padding: 9px var(--pad, 10px);
+    background: var(--bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, var(--bg));
   }
-  thead { --row: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
-  tbody tr:nth-child(even) { --row: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
-  th { font-weight: 600; }
+  th { font-weight: 500; }
+  thead th { color: var(--muted); border-bottom-color: var(--muted); vertical-align: bottom; }
+  tbody th { color: var(--heading); text-wrap: balance; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tr > :last-child { padding-right: 0; }
   th:first-child {
     position: sticky;
     left: 0;
-    border-right: 1px solid var(--rule);
+    padding-left: 0;
   }
   .num th:first-child { min-width: 9em; }
   @media (max-width: 480px) {
     table:not(.num) { table-layout: fixed; overflow-wrap: anywhere; }
-    table:not(.num) :is(th, td) { padding-inline: 4px; font-size: 13px; }
+    table:not(.num) :is(th, td) { padding-inline: 0 8px; font-size: 13px; }
   }
+  @media (max-width: 1103px) { .num { --pad: 6px; } }
+  table:not(.num) { max-width: var(--text); margin-inline: auto; }
   .num :is(th, td):not(:first-child) {
     white-space: nowrap;
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 }
 </style>
