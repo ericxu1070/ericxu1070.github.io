@@ -159,9 +159,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
             thumb = a.querySelector("img")!;
             image.alt = thumb.alt;
             image.toggleAttribute("data-plot", thumb.matches("img[data-plot], figure img:not([data-photo])"));
-            image.style.setProperty("--ratio", String(thumb.naturalWidth / thumb.naturalHeight || 1.5));
+            image.style.setProperty("--ratio", thumb.getAttribute("width") + " / " + thumb.getAttribute("height"));
             // Show what is already loaded, then the original once it can be drawn.
-            image.src = thumb.currentSrc;
+            image.src = thumb.currentSrc || a.href;
             const original = new Image();
             original.src = a.href;
             original.decode().then(() => { if (link === a) image.src = a.href; }, () => {});
@@ -249,6 +249,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   h3, strong { color: var(--subheading); }
   .theme-anchor {
     position: absolute;
+    z-index: 1;
     top: 12px;
     right: 16px;
   }
@@ -324,6 +325,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
   html:has(dialog[open]) { overflow: hidden; background: color-mix(in srgb, #000 60%, var(--bg)); }
   html:has(#viewer[open]) { background: color-mix(in srgb, #080808 94%, var(--bg)); }
   #viewer {
+    /* Without CSS overlay support a closing dialog leaves the top layer at once; this keeps it in place. */
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    margin: auto;
     width: 96vw;
     height: 94dvh;
     max-width: none;
@@ -341,7 +347,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   .canvas { flex: 1; display: grid; grid-template: 100% / 100%; }
   .canvas img {
     margin: auto;
-    width: min(100%, (94dvh - 52px) * var(--ratio));
+    width: min(100%, (94dvh - 56px) * var(--ratio));
     cursor: zoom-in;
   }
   .expanded .canvas { overflow: auto; }

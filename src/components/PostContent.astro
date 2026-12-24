@@ -132,9 +132,11 @@ const { before, after, minutes, contents, summary, findings, byline } =
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (sidebar.hasAttribute("data-open")) {
-        show(false);
-        dismissed = sidebar.matches(":hover");
+      const hovered = sidebar.matches(":hover");
+      if (hovered || sidebar.hasAttribute("data-open")) {
+        show(false); // Also cancels an opening still waiting on its timer.
+        restingAt = undefined;
+        dismissed = hovered;
       } else if (details.open) {
         details.open = false;
         details.querySelector("summary")!.focus();
