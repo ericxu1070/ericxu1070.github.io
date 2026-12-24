@@ -23,7 +23,7 @@ export function preparePost(markup) {
     return el.attributes.id = id;
   }
 
-  const byline = querySelector(page, ".byline .muted");
+  const byline = querySelector(page, ".byline .meta");
   byline?.children.push(...parse(`<span>${minutes} min read</span>`).children);
 
   const headings = querySelectorAll(page, "h2, h3");

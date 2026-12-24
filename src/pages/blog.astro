@@ -3,25 +3,23 @@ import BlogPreview from "../components/BlogPreview.astro";
 import Base from "../layouts/Base.astro";
 
 const posts = import.meta.glob("./blog/*.astro", { eager: true });
+const newest = Object.entries(posts).sort(([, a], [, b]) => b.date.localeCompare(a.date));
 ---
 
 <Base title="Blog | Eric Xu" description="Blog by Eric Xu.">
   <header>
-    <a href="/"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M15 6H2m5-5L2 6l5 5" fill="none" stroke="currentColor" /></svg> Eric Xu</a>
+    <p class="back"><a href="/"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M15 6H2m5-5L2 6l5 5" fill="none" stroke="currentColor" /></svg> Eric Xu</a></p>
     <h1>Blog</h1>
   </header>
   <section>
-    {Object.entries(posts).map(([path, post]) => {
+    {newest.map(([path, post], i) => {
       const url = path.slice(1, -".astro".length) + "/";
       const Post = post.default;
-      return <BlogPreview post={post} url={url}><Post /></BlogPreview>;
+      return <BlogPreview post={post} url={url} lead={i === 0}><Post /></BlogPreview>;
     })}
   </section>
 </Base>
 
 <style>
-  @media (max-width: 730px) {
-    section { margin-top: 28px; }
-    h1 { font-size: 30px; }
-  }
+  section { margin-top: 32px; }
 </style>
