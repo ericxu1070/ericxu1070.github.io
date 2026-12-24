@@ -51,4 +51,4 @@ The workflow in `.github/workflows/deploy.yml` builds and deploys to GitHub Page
 
 The code is released under the [MIT License](LICENSE). It covers the code, not the written content (bio, papers, blog posts), which stays under its authors' copyright.
 
-The Inter font files in `src/assets/fonts` are under the [SIL Open Font License](src/assets/fonts/OFL.txt), also published at `/fonts/OFL.txt`.
+The Inter font files in `src/assets/fonts` are under the [SIL Open Font License](public/fonts/OFL.txt).

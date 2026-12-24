@@ -408,6 +408,10 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
   pre { overflow-x: auto; font-size: 14px; line-height: 1.5; }
   .label, .note, .byline .muted, figcaption, .tcap { font-size: 14px; line-height: 1.5; color: var(--muted); }
   .byline { margin-bottom: 12px; }
+  /* A dot sits left of its item, so one that would start a line falls outside and is clipped. */
+  .byline .muted { display: flex; flex-wrap: wrap; column-gap: 1em; margin-top: 4px; overflow: clip; }
+  .byline .muted > * + * { position: relative; }
+  .byline .muted > * + *::before { content: "·"; position: absolute; left: -.65em; }
   .refs ol { padding-left: 1.6em; }
   .refs li { font-size: 14px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
 
@@ -529,6 +533,7 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
   .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .table-view .table-wrap { width: auto; max-height: calc(96dvh - 72px); margin: 0; }
   @media (min-width: 1200px) { .table-view table { font-size: 16px; } }
+  @media (max-width: 799px) { .table-view { --pad: 4px; padding-inline: 8px; } .table-view .num { --pad: inherit; } }
   @media (max-width: 730px) {
     .table-view { width: 100vw; max-width: none; max-height: 100dvh; border-radius: 0; }
     .table-view .table-wrap { max-height: calc(100dvh - 48px); }

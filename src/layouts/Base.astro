@@ -164,6 +164,16 @@ const url = new URL(Astro.url.pathname, Astro.site);
     size-adjust: 106.5%;
     unicode-range: U+0-2FF, U+2000-206F;
   }
+  @font-face {
+    font-family: "Inter fallback";
+    font-weight: 600 900;
+    src: local("Arial Bold"), local("Arial-BoldMT");
+    ascent-override: 95.63%;
+    descent-override: 23.81%;
+    line-gap-override: 0%;
+    size-adjust: 101.3%;
+    unicode-range: U+0-2FF, U+2000-206F;
+  }
 
   :root {
     color-scheme: light dark;
