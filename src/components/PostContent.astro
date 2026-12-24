@@ -62,10 +62,18 @@ const { before, after, minutes, contents, summary, findings } =
 
     // One timer instead of transition-delay, which would freeze a half-open panel when the pointer leaves early.
     let timer: number;
+    let frame: number;
     function show(open: boolean, wait = 0) {
       clearTimeout(timer);
-      if (wait) timer = window.setTimeout(show, wait, open);
-      else sidebar!.toggleAttribute("data-open", open);
+      cancelAnimationFrame(frame);
+      if (wait) {
+        // On a busy page the timer can beat a queued pointerleave; a frame delivers pending input first.
+        timer = window.setTimeout(() => { frame = requestAnimationFrame(() => show(open)); }, wait);
+        return;
+      }
+      sidebar!.toggleAttribute("data-open", open);
+      const focused = document.activeElement as HTMLElement;
+      if (!open && sidebar!.contains(focused)) focused.blur(); // Never leave focus on a hidden label.
     }
     sidebar.addEventListener("pointerenter", event => {
       if (event.pointerType === "touch" || event.buttons) return;
@@ -79,6 +87,7 @@ const { before, after, minutes, contents, summary, findings } =
       if ((event.target as Element).matches(":focus-visible")) show(true);
     });
     sidebar.addEventListener("focusout", event => {
+      if (!document.hasFocus()) return; // Switching windows keeps the reader's place.
       if (!sidebar.contains(event.relatedTarget as Node | null) && !sidebar.matches(":hover")) show(false);
     });
     sidebar.addEventListener("wheel", () => {
@@ -94,10 +103,8 @@ const { before, after, minutes, contents, summary, findings } =
     });
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
-      if (sidebar.hasAttribute("data-open")) {
-        show(false);
-        if (sidebar.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-      } else if (details.open) {
+      if (sidebar.hasAttribute("data-open")) show(false);
+      else if (details.open) {
         details.open = false;
         details.querySelector("summary")!.focus();
       }
@@ -115,6 +122,10 @@ const { before, after, minutes, contents, summary, findings } =
     });
 
     const center = (link: HTMLElement) => { list.scrollTop = link.offsetTop - list.clientHeight / 2; };
+    const markMore = () => {
+      list.toggleAttribute("data-more", overflows && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+    };
+    list.addEventListener("scroll", markMore, { passive: true });
     details.addEventListener("toggle", () => {
       if (!details.open) return;
       if (details.getBoundingClientRect().top > 0) details.scrollIntoView();
@@ -171,6 +182,7 @@ const { before, after, minutes, contents, summary, findings } =
       const y = scrollY;
       positions = headings.map(h => h.getBoundingClientRect().top + y);
       overflows = desktop.matches && list.scrollHeight > list.clientHeight;
+      markMore();
       highlight();
     };
 
@@ -269,7 +281,8 @@ main:has(> .post-sidebar) {
   @media (min-width: 1560px) { &::before { display: none; } }
 
   .post-nav { position: relative; display: flex; flex-direction: column; width: 100%; }
-  .post-links { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .post-links { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-bottom: 40px; }
+  .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
   a { position: relative; padding: 4px 8px 4px 60px; }
   .sub { --tick: .32; padding-left: 72px; }
 
