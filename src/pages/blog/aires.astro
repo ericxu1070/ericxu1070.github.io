@@ -21,7 +21,7 @@ const cases = [
 ---
 
 <Base title={`${title} | Eric Xu`} description={description}>
-  <p class="back"><a href="/blog/">&larr; Blog</a></p>
+  <p class="back"><a href="/blog/"><svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12"><path d="M15 6H2m5-5L2 6l5 5" fill="none" stroke="currentColor" /></svg> <span>Blog</span></a></p>
 
   <p class="label">Working paper · not peer reviewed</p>
   <h1>{title}</h1>
@@ -356,11 +356,12 @@ const cases = [
       const from = new URL(document.referrer);
       if (from.origin === location.origin && from.pathname === "/") {
         back.href = "/";
-        back.textContent = "← Eric Xu";
+        back.querySelector("span")!.textContent = "Eric Xu";
       }
-      if (from.origin === location.origin && from.pathname === back.pathname && history.length > 1) {
+      if (from.origin === location.origin && from.pathname === back.pathname) {
         back.addEventListener("click", (event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          if (history.length < 2) return; // Checked here because it is always 1 while prerendering.
           event.preventDefault();
           history.back();
         });
@@ -373,6 +374,7 @@ const cases = [
   .back {
     margin-bottom: 28px;
   }
+  .back a { display: inline-flex; align-items: center; gap: 6px; }
   h1 {
     font-size: clamp(30px, 4vw, 44px);
     font-weight: 600;
