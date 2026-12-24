@@ -363,6 +363,7 @@ const cases = [
         back.addEventListener("click", (event) => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           if (history.length < 2) return; // Checked here because it is always 1 while prerendering.
+          if (location.hash) return; // Going back would only return to an earlier section.
           event.preventDefault();
           history.back();
         });
