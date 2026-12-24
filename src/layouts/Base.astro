@@ -147,6 +147,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       }
 
       document.querySelectorAll<HTMLAnchorElement>("main a:has(> img)").forEach(a => {
+        if (!/\.(avif|gif|jpe?g|png|svg|webp)$/i.test(a.pathname)) return; // A link to a page stays a link.
         a.setAttribute("aria-haspopup", "dialog");
         a.onclick = event => {
           if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -316,7 +317,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
   /* Drops the white box around plots, so they sit on the page. */
   [data-theme="light"] main :is(img[data-plot], figure img:not([data-photo])) { mix-blend-mode: multiply; }
 
-  main a:has(> img) { display: block; cursor: zoom-in; }
+  main a:has(> img) { display: block; }
+  main a[aria-haspopup="dialog"] { cursor: zoom-in; }
   html { scrollbar-gutter: stable; }
   /* No backdrop covers the empty scrollbar gutter, so tint it to match. */
   html:has(dialog[open]) { overflow: hidden; background: color-mix(in srgb, #000 60%, var(--bg)); }
