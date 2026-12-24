@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import fs from "node:fs";
+import Plot from "../components/Plot.astro";
 import Base from "../layouts/Base.astro";
 import { projects } from "../data/projects.js";
 import { papers } from "../data/papers.js";
@@ -71,7 +72,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
       <p>We tested FourCastNet 3 on seven past heat waves and cold outbreaks. For each event, we ran two forecasts three weeks in advance, one with direct sampling and one with <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.27066">rare-event sampling</a>.</p>
       <figure>
         <a href="/blog/aires/maps.png">
-          <img data-plot src="/blog/aires/maps.png" width="1400" height="490" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
+          <Plot data-plot src="/blog/aires/maps.png" loading="eager" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
         </a>
         <figcaption>Temperature anomalies during the 2021 Pacific Northwest heat dome (top) and Winter Storm Elliott in 2022 (bottom). Boxes mark the target regions.</figcaption>
       </figure>

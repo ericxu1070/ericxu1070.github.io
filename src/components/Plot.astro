@@ -1,0 +1,19 @@
+---
+import { Image } from "astro:assets";
+
+// Shows a resized copy of an image in public/blog; link to `src` itself for the original.
+const originals = import.meta.glob("/public/blog/**/*.png", { eager: true, import: "default" });
+const { src, ...attrs } = Astro.props;
+const image = originals[`/public${src}`];
+if (!image) throw new Error(`No image at public${src}`);
+const width = Math.min(image.width, 1608);
+---
+
+<Image
+  src={image}
+  width={width}
+  widths={[...[720, 804, 1080].filter(w => w < width), width]}
+  sizes="(min-width: 852px) 804px, calc(100vw - 32px)"
+  quality={90}
+  {...attrs}
+/>
