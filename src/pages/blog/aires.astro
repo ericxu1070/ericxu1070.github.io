@@ -1,4 +1,5 @@
 ---
+import Plot from "../../components/Plot.astro";
 import Base from "../../layouts/Base.astro";
 
 export const title = "AI+RES: sampling subseasonal weather extremes with an AI weather model";
@@ -104,7 +105,7 @@ const cases = [
   <section>
     <h2>The method</h2>
     <figure>
-      <a href="/blog/aires/schematic.png"><img src="/blog/aires/schematic.png" alt="Toy example of ten trajectories, some killed at resampling steps on days 6, 9, 12 and 15, the survivors reaching the extreme by day 21" width="660" height="400" loading="lazy" class="narrow" /></a>
+      <a href="/blog/aires/schematic.png"><Plot src="/blog/aires/schematic.png" alt="Toy example of ten trajectories, some killed at resampling steps on days 6, 9, 12 and 15, the survivors reaching the extreme by day 21" class="narrow" /></a>
       <figcaption><strong>Figure 1.</strong> Toy example. Grey walkers were killed at a resampling step (×). Blue ones survive to the target time.</figcaption>
     </figure>
     <p>
@@ -152,7 +153,7 @@ const cases = [
       cheaper.
     </p>
     <figure>
-      <a href="/blog/aires/fcn3_vs_gencast_skill.png"><img src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 CRPS equal or lower on each" width="2085" height="796" loading="lazy" /></a>
+      <a href="/blog/aires/fcn3_vs_gencast_skill.png"><Plot src="/blog/aires/fcn3_vs_gencast_skill.png" alt="Bar charts of CRPS and ensemble-mean RMSE for GenCast and FCN3 on six cases; FCN3 CRPS equal or lower on each" /></a>
       <figcaption><strong>Figure 2.</strong> GenCast (orange) and FCN3 (green) at 21-day lead, 0.25°, 24 members. (a) CRPS, (b) RMSE of the ensemble mean. Lower is better. Units follow each event's variable, so compare bars within one event.</figcaption>
     </figure>
 
@@ -183,7 +184,7 @@ const cases = [
       </table>
     </div>
     <figure>
-      <a href="/blog/aires/fcn3_cases.png"><img src="/blog/aires/fcn3_cases.png" alt="Eight histograms of the final anomaly: grey direct members mostly short of the dashed observed line, blue AI+RES walkers around or beyond it, dashed orange weighted walkers piled on a few values" width="1394" height="797" loading="lazy" /></a>
+      <a href="/blog/aires/fcn3_cases.png"><Plot src="/blog/aires/fcn3_cases.png" alt="Eight histograms of the final anomaly: grey direct members mostly short of the dashed observed line, blue AI+RES walkers around or beyond it, dashed orange weighted walkers piled on a few values" /></a>
       <figcaption><strong>Figure 3.</strong> Final anomaly at 21-day lead for the seven extremes (a to g) and the control (h): direct members (grey), AI+RES walkers unweighted (blue) and weighted (dashed orange), and ERA5 (dashed black).</figcaption>
     </figure>
     <p>
@@ -194,11 +195,11 @@ const cases = [
 
     <h3>Two cases up close</h3>
     <figure>
-      <a href="/blog/aires/trajectories.png"><img src="/blog/aires/trajectories.png" alt="Walker trajectories over 21 days for the PNW heat dome and Winter Storm Elliott, with killed branches in grey, surviving lineages in color and the 64 direct members dotted, plus final-anomaly densities and member values" width="1509" height="904" loading="lazy" /></a>
+      <a href="/blog/aires/trajectories.png"><Plot src="/blog/aires/trajectories.png" alt="Walker trajectories over 21 days for the PNW heat dome and Winter Storm Elliott, with killed branches in grey, surviving lineages in color and the 64 direct members dotted, plus final-anomaly densities and member values" /></a>
       <figcaption><strong>Figure 4.</strong> PNW heat dome and Winter Storm Elliott: walker trajectories with the 64 direct members dotted (left), density of the final anomaly (middle) and each member's value (right). All lines are 24-hour running means.</figcaption>
     </figure>
     <figure>
-      <a href="/blog/aires/maps.png"><img src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" width="1400" height="490" loading="lazy" /></a>
+      <a href="/blog/aires/maps.png"><Plot src="/blog/aires/maps.png" alt="Maps of the event-week temperature anomaly over the US: ERA5, AI+RES mean, AI+RES weighted mean and direct mean, for the PNW heat dome and Elliott" /></a>
       <figcaption><strong>Figure 5.</strong> Event-week 2&nbsp;m temperature anomaly: ERA5, the AI+RES walker mean and weighted mean, and the direct mean. The box is the target region.</figcaption>
     </figure>
     <p>
@@ -271,7 +272,7 @@ const cases = [
       These spells were also picked because they were cold, which favors a forecast tilted cold.
     </p>
     <figure>
-      <a href="/blog/aires/hind258_crps.png"><img src="/blog/aires/hind258_crps.png" alt="Mean CRPS by case set for direct FCN3, AI+RES weighted walkers, IFS and CFSv2" width="2086" height="676" loading="lazy" /></a>
+      <a href="/blog/aires/hind258_crps.png"><Plot src="/blog/aires/hind258_crps.png" alt="Mean CRPS by case set for direct FCN3, AI+RES weighted walkers, IFS and CFSv2" /></a>
       <figcaption><strong>Figure 6.</strong> Mean CRPS by case set, lower is better. No model is bias-corrected; n marks the sets where CFSv2 is missing cases.</figcaption>
     </figure>
     <p>
@@ -281,11 +282,11 @@ const cases = [
       need more work.
     </p>
     <figure>
-      <a href="/blog/aires/hind258_roc.png"><img src="/blog/aires/hind258_roc.png" alt="ROC curves for three case sets with AUC for direct FCN3, AI+RES, IFS and CFSv2, and hit rate against probability cut for the 18 cold spells" width="2060" height="1366" loading="lazy" /></a>
+      <a href="/blog/aires/hind258_roc.png"><Plot src="/blog/aires/hind258_roc.png" alt="ROC curves for three case sets with AUC for direct FCN3, AI+RES, IFS and CFSv2, and hit rate against probability cut for the 18 cold spells" /></a>
       <figcaption><strong>Figure 7.</strong> (a to c) ROC curves for the three sets with both events and non-events, with the area under each curve. Dotted is chance. Panel c has only 3 events. (d) The 18 cold spells are all events, so there is no false-alarm rate; this is the hit rate at each probability cut, with the 0.5 alarm cut dotted.</figcaption>
     </figure>
     <figure>
-      <a href="/blog/aires/hind_spatial_acc.png"><img src="/blog/aires/hind_spatial_acc.png" alt="Spatial ACC with ERA5 by case set for direct FCN3, AI+RES, IFS and CFSv2" width="2086" height="646" loading="lazy" /></a>
+      <a href="/blog/aires/hind_spatial_acc.png"><Plot src="/blog/aires/hind_spatial_acc.png" alt="Spatial ACC with ERA5 by case set for direct FCN3, AI+RES, IFS and CFSv2" /></a>
       <figcaption><strong>Figure 8.</strong> Spatial anomaly correlation with ERA5 of the week-3 temperature map over the US, 231 of the 240 regular cases, the ones where all four systems have data. Bars are 90% bootstrap intervals.</figcaption>
     </figure>
     <p>
@@ -294,7 +295,7 @@ const cases = [
       so the detailed mountain temperatures in ERA5 cause the speckles over the western US mountains.
     </p>
     <figure>
-      <a href="/blog/aires/hind_maps.png"><img src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, weighted AI+RES mean, IFS mean, CFSv2 mean" width="2087" height="621" loading="lazy" /></a>
+      <a href="/blog/aires/hind_maps.png"><Plot src="/blog/aires/hind_maps.png" alt="Week-3 temperature anomaly maps for a July 2022 heat week and a February 2021 cold week: ERA5, FCN3 direct mean, weighted AI+RES mean, IFS mean, CFSv2 mean" /></a>
       <figcaption><strong>Figure 9.</strong> Week-3 2&nbsp;m temperature anomaly for a heat week in July 2022 and Winter Storm Uri in February 2021, each initialized 21 days earlier, against the 1990 to 2019 climatology. The AI+RES map is the weighted mean of the 64 final walkers.</figcaption>
     </figure>
   </section>

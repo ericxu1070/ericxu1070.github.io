@@ -31,6 +31,16 @@ const { before, after, minutes, contents, summary, findings } =
       </nav>
     </details>
   )}
+  {contents.length > 1 && (
+    <script is:inline>
+      // Pick the layout before first paint, so the article does not jump when the module script runs.
+      {
+        const desktop = matchMedia("(min-width: 1024px)").matches;
+        document.querySelector(".post-sidebar").hidden = !desktop;
+        document.querySelector(".post .contents").hidden = desktop;
+      }
+    </script>
+  )}
   {summary && <aside><h2>{findings ? "Key findings" : "Overview"}</h2><p set:html={summary} /></aside>}
   <Fragment set:html={after} />
   {contents.length < 2 && <p class="muted">{minutes} min read</p>}

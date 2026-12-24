@@ -6,10 +6,12 @@ import { readingTime } from "./post.js";
 const { post, url } = Astro.props;
 const page = parse(await Astro.slots.render("default"));
 const minutes = readingTime(querySelector(page, "main") ?? page);
+const thumbnails = import.meta.glob("/public/blog/**/*.{png,webp}", { eager: true, import: "default" });
 let src = post.thumbnail;
+let size = thumbnails[`/public${src}`];
 if (src == null) {
-  const image = querySelector(page, "figure img");
-  src = image?.attributes.src?.replaceAll("&amp;", "&");
+  size = querySelector(page, "figure img")?.attributes;
+  src = size?.src?.replaceAll("&amp;", "&");
 }
 if (src) {
   const imageUrl = new URL(src, new URL(url, Astro.url));
@@ -21,7 +23,7 @@ if (src) {
   {src && (
     <a href={url} aria-label={post.title} tabindex="-1">
       <picture>
-        <img data-plot src={src} alt="" />
+        <img data-plot src={src} width={size?.width} height={size?.height} alt="" />
       </picture>
     </a>
   )}
