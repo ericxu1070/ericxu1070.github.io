@@ -303,6 +303,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
     .tools button:hover { border-color: var(--link); }
   }
   :is(a, button, summary):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  /* Figures run to the screen edge here, so the ring goes inside. A filtered image would paint over it, so the image drops below. */
+  @media (max-width: 767px) {
+    figure a:focus-visible { outline-offset: -3px; isolation: isolate; }
+    figure a:focus-visible img { position: relative; z-index: -1; }
+  }
   /* Transform the plotted values and their color keys together, including in the viewer. */
   [data-theme="dark"] :is(img[data-plot], figure img:not([data-photo])) {
     filter: invert(1) hue-rotate(180deg) saturate(1.3) contrast(0.84);
