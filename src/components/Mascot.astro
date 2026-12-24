@@ -95,6 +95,7 @@
   [data-mascot] img + img { opacity: 0; }
   @media (max-width: 730px) {
     [data-mascot] { width: 36px; }
+    .portrait [data-mascot^="bottom-"] { bottom: 0; } /* The lead sentence runs right below. */
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-mascot] img:only-child {

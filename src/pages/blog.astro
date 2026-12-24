@@ -3,7 +3,7 @@ import BlogPreview from "../components/BlogPreview.astro";
 import Base from "../layouts/Base.astro";
 
 const posts = import.meta.glob("./blog/*.astro", { eager: true });
-const newest = Object.entries(posts).sort(([, a], [, b]) => b.date.localeCompare(a.date));
+const newest = Object.entries(posts).sort(([, a], [, b]) => (b.date ?? "").localeCompare(a.date ?? ""));
 ---
 
 <Base title="Blog | Eric Xu" description="Blog by Eric Xu.">
