@@ -49,7 +49,6 @@
   .mascot-heading {
     position: relative;
     width: fit-content;
-    margin-inline: auto;
   }
   .mascot-heading:has([data-mascot="above"]) { padding-top: 34px; }
   [data-mascot] {
@@ -59,14 +58,17 @@
     width: 42px;
     aspect-ratio: 1;
     top: 50%;
-    left: 100%;
+    left: calc(100% + 6px);
     translate: 0 -50%;
     pointer-events: none;
     filter: drop-shadow(0 0 1px var(--bg));
   }
   [data-mascot="left"], [data-mascot="theme"] {
     left: auto;
-    right: 100%;
+    right: calc(100% + 6px);
+  }
+  @media (max-width: 940px) {
+    [data-mascot="left"] { left: calc(100% + 6px); right: auto; } /* No room beside the page edge. */
   }
   [data-mascot="above"] {
     left: 50%;
@@ -93,6 +95,7 @@
   [data-mascot] img + img { opacity: 0; }
   @media (max-width: 730px) {
     [data-mascot] { width: 36px; }
+    .portrait [data-mascot^="bottom-"] { bottom: 0; } /* The lead sentence runs right below. */
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-mascot] img:only-child {

@@ -1,15 +1,18 @@
 ---
 import { parse } from "ultrahtml";
 import { querySelector } from "ultrahtml/selector";
+import Plot from "./Plot.astro";
 import { readingTime } from "./post.js";
 
-const { post, url } = Astro.props;
+const { post, url, lead } = Astro.props;
 const page = parse(await Astro.slots.render("default"));
 const minutes = readingTime(querySelector(page, "main") ?? page);
+const thumbnails = import.meta.glob("/public/blog/**/*.{png,webp}", { eager: true, import: "default" });
 let src = post.thumbnail;
+let size = thumbnails[`/public${src}`];
 if (src == null) {
-  const image = querySelector(page, "figure img");
-  src = image?.attributes.src?.replaceAll("&amp;", "&");
+  size = querySelector(page, "figure img")?.attributes;
+  src = size?.src?.replaceAll("&amp;", "&");
 }
 if (src) {
   const imageUrl = new URL(src, new URL(url, Astro.url));
@@ -17,17 +20,21 @@ if (src) {
 }
 ---
 
-<article>
+<article class:list={{ lead }}>
   {src && (
     <a href={url} aria-label={post.title} tabindex="-1">
-      <picture>
-        <img data-plot src={src} alt="" />
-      </picture>
+      {lead && post.figure ? (
+        <Plot data-plot src={post.figure} widths={[804, 1200]} quality={70} sizes="(min-width: 852px) 804px, (min-width: 731px) calc(100vw - 48px), 100vw" loading="eager" fetchpriority="high" alt="" />
+      ) : (
+        <picture>
+          <img data-plot src={src} width={size?.width} height={size?.height} alt="" />
+        </picture>
+      )}
     </a>
   )}
   <div>
     <h2><a href={url}>{post.title}</a></h2>
-    <p class="muted">{post.metadata && `${post.metadata} · `}<span class="nowrap">{minutes} min read</span></p>
+    <p class="muted meta">{post.metadata?.split(" · ").map(item => <span>{item}</span>)}<span>{minutes} min read</span></p>
     {post.summary && <p>{post.summary}</p>}
   </div>
 </article>
@@ -35,13 +42,20 @@ if (src) {
 <style>
   h2 {
     font-size: 19px;
-    font-weight: 600;
     line-height: 1.35;
+    letter-spacing: -0.01em;
     margin: 0 0 8px;
-    letter-spacing: -0.012em;
   }
-  .muted { font-size: 14px; text-wrap: balance; }
+  .muted { font-size: 14px; }
+  .lead { display: block; }
+  .lead :global(img) { max-height: none; margin-bottom: 20px; }
+  .lead > div { max-width: 720px; }
+  .lead h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.018em; text-wrap: balance; }
+  .lead .muted { margin-bottom: 10px; }
+  h2 a { color: var(--heading); text-decoration: none; }
+  h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   @media (max-width: 730px) {
     h2 { text-wrap: balance; }
+    .lead > a { margin-inline: -16px; }
   }
 </style>

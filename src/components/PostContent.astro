@@ -1,16 +1,14 @@
 ---
 import { preparePost } from "./post.js";
 
-const { before, after, minutes, contents, summary, findings } =
+const { before, after, minutes, contents, summary, findings, byline } =
   preparePost(await Astro.slots.render("default"));
 ---
 
 {contents.length > 1 && (
-  <aside class="post-sidebar" hidden>
-    <strong>Table of contents</strong>
-  </aside>
+  <aside class="post-sidebar" hidden></aside>
 )}
-<div class="post">
+<div class="post-page"><div class="post">
   <Fragment set:html={before} />
   {contents.length > 1 && (
     <details class="contents">
@@ -22,7 +20,7 @@ const { before, after, minutes, contents, summary, findings } =
       <nav class="post-nav" aria-label="Table of contents">
         <div class="post-links">
           {contents.map(({ id, title, sub }) => (
-            <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }} set:html={title} />
+            <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }}><span set:html={title} /></a>
           ))}
         </div>
         <div class="reading">
@@ -33,23 +31,38 @@ const { before, after, minutes, contents, summary, findings } =
       </nav>
     </details>
   )}
+  {contents.length > 1 && (
+    <script is:inline>
+      // Pick the layout before first paint, so the article does not jump when the module script runs.
+      {
+        const desktop = matchMedia("(min-width: 1024px) and (hover: hover)").matches;
+        const sidebar = document.querySelector(".post-sidebar");
+        const details = document.querySelector(".post .contents");
+        sidebar.hidden = !desktop;
+        details.hidden = desktop;
+        if (desktop) sidebar.append(details.querySelector(".post-nav"));
+      }
+    </script>
+  )}
   {summary && <aside><h2>{findings ? "Key findings" : "Overview"}</h2><p set:html={summary} /></aside>}
   <Fragment set:html={after} />
-  {contents.length < 2 && <p class="muted">{minutes} min read</p>}
+  {contents.length < 2 && !byline && <p class="muted">{minutes} min read</p>}
   <dialog class="table-view" aria-labelledby="table-title">
     <div class="table-tools">
       <strong id="table-title"></strong>
       <button type="button" autofocus>Close</button>
     </div>
   </dialog>
-</div>
+</div></div>
 
 <script>
   const sidebar = document.querySelector<HTMLElement>(".post-sidebar");
   const details = document.querySelector<HTMLDetailsElement>(".post .contents");
-  const nav = details?.querySelector<HTMLElement>(".post-nav");
+  const nav = document.querySelector<HTMLElement>(".post-nav");
   if (sidebar && details && nav) {
-    const desktop = matchMedia("(min-width: 1024px)");
+    const desktop = matchMedia("(min-width: 1024px) and (hover: hover)");
+    const covers = matchMedia("(max-width: 1559px)"); // The open panel would sit on the article.
+    const list = nav.querySelector<HTMLElement>(".post-links")!;
     const links = Array.from(nav.querySelectorAll("a"));
     const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
     const label = details.querySelector<HTMLElement>(".current-section")!;
@@ -58,85 +71,124 @@ const { before, after, minutes, contents, summary, findings } =
     const remaining = details.querySelector<HTMLElement>(".remaining")!;
     const timeLeft = nav.querySelector<HTMLElement>(".time-left")!;
     const minutes = Number(remaining.dataset.minutes);
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const groups = new Map<HTMLAnchorElement, HTMLElement>();
-    let parent: HTMLAnchorElement;
-    const parents = links.map(link => {
-      if (!link.classList.contains("sub") || !parent) parent = link;
-      else {
-        if (!groups.has(parent)) {
-          const group = document.createElement("div");
-          group.className = "subsections";
-          parent.after(group);
-          groups.set(parent, group);
-        }
-        groups.get(parent)!.append(link);
-      }
-      return parent;
-    });
     let current: HTMLAnchorElement | undefined;
 
-    details.addEventListener("toggle", () => {
-      if (!details.open || desktop.matches) return;
-      if (details.getBoundingClientRect().top > 0) details.scrollIntoView();
-      const list = nav.querySelector<HTMLElement>(".post-links")!;
-      if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2);
-    });
-    nav.addEventListener("click", event => {
-      if (event.target instanceof Element && event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-        details.open = false;
+    // One timer instead of transition-delay, which would freeze a half-open panel when the pointer leaves early.
+    let timer: number;
+    let frame: number;
+    function show(open: boolean, wait = 0) {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      if (wait) {
+        // On a busy page the timer can beat a queued pointerleave; a frame delivers pending input first.
+        timer = window.setTimeout(() => { frame = requestAnimationFrame(() => show(open)); }, wait);
+        return;
       }
+      sidebar!.toggleAttribute("data-open", open);
+      const focused = document.activeElement as HTMLElement;
+      if (!open && sidebar!.contains(focused)) focused.blur(); // Never leave focus on a hidden label.
+    }
+    sidebar.addEventListener("pointerenter", event => {
+      if (event.pointerType === "touch" || event.buttons) return;
+      // Returning while it is still closing reverses at once.
+      show(true, getComputedStyle(sidebar).clipPath.includes("240px") ? 80 : 0);
     });
-    details.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
+    sidebar.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "touch" && !sidebar.querySelector(":focus-visible")) show(false, 240);
+    });
+    sidebar.addEventListener("focusin", event => {
+      if ((event.target as Element).matches(":focus-visible")) show(true);
+    });
+    sidebar.addEventListener("focusout", event => {
+      if (!document.hasFocus()) return; // Switching windows keeps the reader's place.
+      if (!sidebar.contains(event.relatedTarget as Node | null) && !sidebar.matches(":hover")) show(false);
+    });
+    sidebar.addEventListener("wheel", event => {
+      if (!covers.matches || overflows) return;
+      show(false);
+      if (!dismissed) restingAt = event.clientY;
+    }, { passive: true });
+
+    // After a click or a scroll the panel stays shut under a resting hand, until the pointer moves on to another row.
+    // After Escape it stays shut until the pointer leaves.
+    let restingAt: number | undefined;
+    let dismissed = false;
+    sidebar.addEventListener("pointerleave", () => {
+      restingAt = undefined;
+      dismissed = false;
+    });
+    sidebar.addEventListener("pointermove", event => {
+      if (restingAt === undefined || event.buttons || Math.abs(event.clientY - restingAt) <= 14) return;
+      restingAt = undefined;
+      show(true, 80);
+    });
+
+    let tapToOpen = false;
+    document.addEventListener("pointerdown", event => {
+      const target = event.target as Node;
+      tapToOpen = event.pointerType === "touch" && !sidebar.hasAttribute("data-open");
+      if (!sidebar.contains(target)) show(false);
+      if (!details.contains(target)) details.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const hovered = sidebar.matches(":hover");
+      if (hovered || sidebar.hasAttribute("data-open")) {
+        show(false); // Also cancels an opening still waiting on its timer.
+        restingAt = undefined;
+        dismissed = hovered;
+      } else if (details.open) {
         details.open = false;
         details.querySelector("summary")!.focus();
       }
     });
+    nav.addEventListener("click", event => {
+      if (!(event.target as Element).closest("a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // detail is 0 for keyboard clicks, which have no pointerdown of their own.
+      if (desktop.matches && tapToOpen && event.detail) {
+        event.preventDefault();
+        show(true);
+        return;
+      }
+      details.open = false;
+      if (covers.matches) {
+        show(false);
+        if (event.detail && !tapToOpen && desktop.matches) restingAt = event.clientY;
+      }
+    });
 
-    function keepVisible() {
-      if (!desktop.matches || !current) return;
-      const top = current.offsetTop;
-      const bottom = top + current.offsetHeight;
-      if (current === links[0]) sidebar!.scrollTop = 0;
-      else if (top < sidebar!.scrollTop) sidebar!.scrollTop = top;
-      else if (bottom > sidebar!.scrollTop + sidebar!.clientHeight) sidebar!.scrollTop = bottom - sidebar!.clientHeight;
-    }
-
-    let previous = -1;
-    function reveal(index: number) {
-      const animate = previous >= 0 && !reducedMotion.matches && (desktop.matches || details!.open);
-      const upward = index < previous;
-      previous = index;
-      if (!animate) {
-        for (const group of groups.values()) group.getAnimations().forEach(a => a.cancel());
-      }
-      const changes = [];
-      for (const [heading, group] of groups) {
-        const open = heading === parents[index];
-        if (group.inert === !open) continue;
-        changes.push({ group, open, from: animate ? group.getBoundingClientRect().height : 0,
-          to: animate && open ? group.scrollHeight : 0 });
-      }
-      // Both groups travel the same number of pixels until the shorter one finishes.
-      const distance = Math.max(1, ...changes.map(({ from, to }) => Math.abs(to - from)));
-      for (const { group, open, from, to } of changes) {
-        group.getAnimations().forEach(a => a.cancel());
-        group.inert = !open;
-        group.style.alignContent = upward ? "end" : "start";
-        if (from !== to) {
-          const animation = group.animate([{ height: from + "px" }, { height: to + "px" }],
-            260 * Math.abs(to - from) / distance);
-          animation.onfinish = keepVisible;
-        }
-      }
-    }
+    const center = (link: HTMLElement) => { list.scrollTop = link.offsetTop - list.clientHeight / 2; };
+    const markMore = () => {
+      list.toggleAttribute("data-more", overflows && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
+    };
+    list.addEventListener("scroll", markMore, { passive: true });
+    details.addEventListener("toggle", () => {
+      if (!details.open) return;
+      measure();
+      if (details.getBoundingClientRect().top > 0) details.scrollIntoView();
+      if (current) center(current);
+    });
 
     let positions: number[] = [];
     let distance = 0;
+    let overflows = false;
+    // Runs on every scroll: all layout reads come before the first write.
     const highlight = () => {
-      const atEnd = scrollY >= distance - 1;
-      const value = atEnd ? 100 : Math.max(0, 100 * scrollY / distance);
+      const y = scrollY;
+      const atEnd = y >= distance - 1;
+      const offset = desktop.matches ? 24 : 68;
+      let index = positions.findLastIndex(top => top <= y + offset + 8);
+      // Several final headings can share the same scroll position.
+      if (atEnd) {
+        const target = links.findIndex(link => link.hash === location.hash);
+        if (target >= 0 && positions[target] - y >= offset - 1) index = target;
+        else if (y > 0) index = links.length - 1;
+      }
+      index = Math.max(0, index);
+      const active = links[index];
+      if (overflows && current !== active && !sidebar.hasAttribute("data-open")) center(active);
+
+      const value = atEnd ? 100 : Math.max(0, 100 * y / distance);
       const time = Math.ceil(minutes * (100 - value) / 100) + " min left";
       if (remaining.textContent !== time) {
         remaining.textContent = time;
@@ -147,45 +199,40 @@ const { before, after, minutes, contents, summary, findings } =
         const label = Math.round(value) + "%";
         if (percent.textContent !== label) percent.textContent = label;
       }
-      if (!desktop.matches) details.style.setProperty("--progress", value + "%");
-      const offset = desktop.matches ? 24 : 68;
-      let index = positions.findLastIndex(y => y <= scrollY + offset + 8);
-      // Several final headings can share the same scroll position.
-      if (atEnd) {
-        const target = links.findIndex(link => link.hash === location.hash);
-        if (target >= 0 && positions[target] - scrollY >= offset - 1) index = target;
-        else if (scrollY > 0) index = links.length - 1;
-      }
-      index = Math.max(0, index);
-      const active = links[index];
+      if (desktop.matches) {
+        const start = positions[index] - offset;
+        const end = Math.min(distance, (positions[index + 1] ?? Infinity) - offset);
+        const read = atEnd ? 1 : Math.min(1, Math.max(0, (y - start) / (end - start)));
+        active.style.setProperty("--read", String(0.3 + 0.7 * read));
+      } else details.style.setProperty("--progress", String(value / 100));
+
       if (current === active) return;
       current?.removeAttribute("aria-current");
       active.setAttribute("aria-current", "location");
       current = active;
+      links.forEach((link, i) => link.classList.toggle("read", i < index));
       label.textContent = active.textContent;
-      if (parents[previous] !== parents[index]) {
-        parents[previous]?.classList.remove("current-parent");
-        parents[index].classList.add("current-parent");
-        reveal(index);
-      }
-      keepVisible();
     };
 
     const measure = () => {
       distance = document.documentElement.scrollHeight - innerHeight;
       const y = scrollY;
       positions = headings.map(h => h.getBoundingClientRect().top + y);
+      const scrolls = list.scrollHeight > list.clientHeight;
+      list.toggleAttribute("data-overflows", scrolls);
+      overflows = desktop.matches && scrolls;
+      markMore();
       highlight();
     };
 
     const layout = () => {
+      show(false);
       details.open = false;
       sidebar.hidden = !desktop.matches;
       details.hidden = desktop.matches;
       (desktop.matches ? sidebar : details).append(nav);
       current?.removeAttribute("aria-current");
       current = undefined;
-      previous = -1;
       measure();
     };
 
@@ -200,7 +247,15 @@ const { before, after, minutes, contents, summary, findings } =
 
   const dialog = document.querySelector<HTMLDialogElement>(".table-view");
   if (dialog) {
+    let restore: (() => void) | undefined;
     dialog.querySelector("button")!.onclick = () => dialog.close();
+    // The close event can arrive 100ms late.
+    new MutationObserver(() => { if (!dialog.open) restore?.(); }).observe(dialog, { attributeFilter: ["open"] });
+    dialog.onclick = event => {
+      const box = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right
+        || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+    };
     document.querySelectorAll<HTMLTableElement>(".post table").forEach((table, i) => {
       let wrap = table.closest<HTMLElement>(".table-wrap");
       if (!wrap) {
@@ -218,10 +273,18 @@ const { before, after, minutes, contents, summary, findings } =
       expand.setAttribute("aria-haspopup", "dialog");
       wrap.before(expand);
       expand.onclick = () => {
+        restore?.();
         dialog.querySelector("strong")!.textContent = label;
+        dialog.style.setProperty("--inline", table.offsetWidth + "px");
+        // Holds the table's place, so the page behind does not move.
+        const hole = document.createElement("div");
+        hole.className = "table-wrap";
+        hole.style.height = wrap.offsetHeight + "px";
+        wrap.replaceWith(hole);
         dialog.append(wrap);
-        dialog.onclose = () => {
-          expand.after(wrap);
+        restore = () => {
+          restore = undefined;
+          hole.replaceWith(wrap);
           expand.focus({ preventScroll: true });
         };
         dialog.showModal();
@@ -231,45 +294,108 @@ const { before, after, minutes, contents, summary, findings } =
 </script>
 
 <style is:global>
-main:has(> .post-sidebar) {
-  padding-bottom: 0;
-  > .post { padding-bottom: 64px; }
-}
-main:has(> .post-sidebar:not([hidden])) {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 804px);
-  column-gap: 44px;
-  max-width: 1380px;
-}
-.post-sidebar {
-  position: sticky;
-  top: 24px;
-  align-self: start;
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  font-size: 14px;
-  line-height: 1.4;
-}
-.post-sidebar strong { display: block; margin: 0 0 12px 12px; }
-.post-nav a:where(:not([hidden])) {
+main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
+/* 100cqw is the page without its scrollbar; 100vw can include it. The background keeps figures blending in browsers that isolate containers. */
+.post-page { container-type: inline-size; background: var(--bg); }
+.post-nav a {
   display: block;
-  padding: 6px 12px;
   overflow-wrap: anywhere;
   color: var(--muted);
   text-decoration: none;
-  border-radius: 8px;
 }
-.subsections { overflow: clip; }
-.subsections[inert] { height: 0; }
-.post-nav .sub { padding-left: 28px; text-wrap: pretty; }
-.post-nav a.current-parent { color: var(--heading); font-weight: 600; }
-.post-nav a:hover { color: var(--link); text-decoration: underline; }
-.post-nav a[aria-current] {
-  background: color-mix(in srgb, var(--link) 9%, var(--bg));
-  color: var(--link);
-  font-weight: 600;
+.post-nav a[aria-current] { color: var(--link); font-weight: 600; }
+
+/* Only a list that scrolls may keep the wheel; one that fits would swallow it. */
+.post-links[data-overflows] { overscroll-behavior: contain; }
+
+.post-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  width: 296px;
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  margin-block: auto;
+  padding: 16px 24px 16px 0; /* Reaches past the surface to catch a pointer that leaves diagonally. */
+  font-size: 14px;
+  line-height: 20px;
+  /* At rest only the first 56px exist, for the eye and for hit testing alike. */
+  clip-path: inset(0 240px 0 0);
+  transition: clip-path 0s 120ms;
+  &:not([hidden]) { display: flex; }
+
+  /* The surface arrives before the labels and leaves after them, so text never shows through text. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px 16px 4px 8px;
+    border-radius: 12px;
+    background: light-dark(var(--bg), #1c1c1c);
+    box-shadow: 0 0 0 1px var(--rule), 0 12px 32px -12px rgb(0 0 0 / 28%);
+    opacity: 0;
+    transition: opacity 80ms ease-in 40ms;
+  }
+  @media (min-width: 1560px) { &::before { display: none; } }
+
+  .post-nav { position: relative; display: flex; flex-direction: column; width: 100%; }
+  .post-links { overflow-y: auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
+  .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
+  a { position: relative; padding: 4px 8px 4px 60px; }
+  .sub { --tick: .32; padding-left: 72px; }
+
+  /* Ticks are full-length bars scaled down, so only transform changes. */
+  a::before, a::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 13px;
+    width: 28px;
+    height: 2px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--muted) 72%, var(--bg));
+    transform: scaleX(var(--tick, .57));
+    transform-origin: left;
+    transition: transform 160ms cubic-bezier(.2, 0, 0, 1), background-color 160ms;
+  }
+  a::after { top: 12.5px; height: 3px; transform: scaleX(0); background: var(--link); transition: none; }
+  .read::before { background: var(--muted); }
+  a:hover { --tick: .75; }
+  .sub:not([aria-current]):hover { --tick: .5; }
+  a[aria-current] { --tick: 1; }
+  a[aria-current]::before { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
+  a[aria-current]::after { transform: scaleX(var(--read, .3)); }
+
+  a > span, .reading { opacity: 0; transition: opacity 80ms ease-out, transform 0s 120ms; }
+  a > span { display: block; width: fit-content; transform: translateX(-6px); text-wrap: pretty; }
+  a:not([aria-current]):hover { color: var(--heading); }
+  a:focus-visible { outline: none; }
+  a:focus-visible > span { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
+  .reading { display: flex; gap: 0; padding: 10px 8px 2px 60px; }
+  progress { position: absolute; opacity: 0; width: 1px; }
+  .time-left::before { content: "\00a0·\00a0"; }
+
+  &[data-open] {
+    clip-path: inset(-48px);
+    transition-delay: 0s;
+    &::before { opacity: 1; transition: opacity 50ms ease-out; }
+    a > span, .reading {
+      opacity: 1;
+      transform: none;
+      transition: opacity 120ms ease-out 40ms, transform 160ms cubic-bezier(.2, 0, 0, 1) 40ms, color 120ms;
+    }
+    a:active > span { opacity: .6; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a::before { transition: none; }
+    &, &[data-open] { a > span, .reading { transform: none; transition: opacity 80ms linear; } }
+  }
+  @media (forced-colors: active) {
+    &::before { border: 1px solid CanvasText; }
+    a::before { background: CanvasText !important; }
+    a::after { background: Highlight; }
+  }
 }
-.post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+@media print { .post-sidebar, .post .contents { display: none !important; } }
 .reading {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -292,20 +418,84 @@ main:has(> .post-sidebar:not([hidden])) {
 .reading progress::-webkit-progress-bar { background: var(--rule); }
 .reading progress::-webkit-progress-value { background: var(--link); }
 .reading progress::-moz-progress-bar { background: var(--link); }
+@keyframes landed { 0% { opacity: 1; transform: scaleX(.3); } 14%, 60% { opacity: 1; transform: none; } }
+@keyframes appear { from { opacity: 0; transform: scale(.98); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 .post {
+  --gutter: 16px;
+  --text: 660px;
+  /* Figures and tables break out of the text column; the gutter keeps them clear of the rail's ticks. */
+  --wide: min(960px, 100cqw - 2 * var(--gutter));
+  max-width: calc(var(--text) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 24px var(--gutter) 64px;
+  font-size: 16px;
+  line-height: 1.6;
+  @media (min-width: 768px) { --gutter: 56px; padding-block: 48px 96px; font-size: 17px; line-height: 1.62; }
+  @media (min-width: 1024px) { --gutter: 72px; }
+
+  h2 { margin-top: 56px; }
+  h3 { margin: 44px 0 10px; }
+  h2 + h3 { margin-top: 0; }
+  p { margin-bottom: 1.15em; }
+  p, li, figcaption { text-wrap: pretty; }
+  :is(ul, ol) { margin-bottom: 1.15em; padding-left: 1.15em; }
+  li { margin-bottom: .6em; padding-left: .15em; }
+  li::marker { color: var(--muted); }
+  img { max-width: 100%; height: auto; }
+  pre { overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  .label, .note, .byline .muted, figcaption, .tcap { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .byline { margin-bottom: 12px; }
+  .byline .meta { margin-top: 4px; }
+  .refs ol { padding-left: 1.6em; }
+  .refs li { font-size: 14px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
+
+  :is(figure, .table-wrap) { width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
+  figure { margin-block: 36px 40px; }
+  :is(h2, h3) + figure { margin-top: 20px; }
+  @media (max-width: 767px) { figure { --wide: 100cqw; } }
+  figure img { display: block; width: 100%; }
+  figure :is(img.narrow, a:has(> img.narrow)) { max-width: 560px; margin: 0 auto; }
+  figcaption { max-width: min(var(--text), 100cqw - 2 * var(--gutter)); margin: 14px auto 0; }
+  :is(figcaption, .tcap) strong { color: var(--heading); font-weight: 600; }
+
+  /* The rail's tick appears beside the heading or caption you jumped to. */
+  @media (min-width: 1024px) {
+    h2, h3, figcaption { position: relative; }
+    :is(h2, h3):target::before, figure:target figcaption::before {
+      content: "";
+      position: absolute;
+      left: -40px;
+      top: calc(.6em - 1px);
+      width: 28px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--link);
+      transform-origin: left;
+      opacity: 0;
+      animation: landed 1400ms cubic-bezier(.2, 0, 0, 1);
+      @media (prefers-reduced-motion: reduce) { animation-timing-function: step-end; }
+    }
+  }
+
   :is(figure, h2, h3) { scroll-margin-top: 24px; }
   .contents {
     position: sticky;
     top: 0;
     z-index: 3;
-    margin: 12px 0;
+    /* Full width, so wide figures do not show beside it. */
+    --edge: calc((100cqw - min(var(--text), 100cqw - 2 * var(--gutter))) / 2);
+    width: 100cqw;
+    margin: 12px calc((100% - 100cqw) / 2);
     background: var(--bg);
+    box-shadow: inset 0 -2px var(--rule);
   }
   .contents summary {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 48px;
+    padding-inline: var(--edge);
     cursor: pointer;
     font-size: 14px;
     color: var(--link);
@@ -334,12 +524,14 @@ main:has(> .post-sidebar:not([hidden])) {
     content: "";
     display: block;
     height: 2px;
-    background: linear-gradient(to right, var(--link) var(--progress, 0%), var(--rule) 0);
+    background: var(--link);
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
   }
   .contents .post-nav {
     position: absolute;
     inset: 100% 0 auto;
-    padding: 8px 0 0;
+    padding: 8px calc(var(--edge) - 12px) 0;
     max-height: min(75dvh, calc(100dvh - 60px));
     display: flex;
     flex-direction: column;
@@ -347,18 +539,26 @@ main:has(> .post-sidebar:not([hidden])) {
     border-bottom: 1px solid var(--rule);
     box-shadow: 0 12px 16px -16px rgb(0 0 0 / 35%);
   }
-  .contents .post-nav a { padding-block: 11px; }
-  .contents .post-links { position: relative; overflow-y: auto; overscroll-behavior: contain; }
-  .contents .reading { padding-block: 10px; }
-  @media (max-width: 1023px) {
-    &:has(.contents) :is(figure, h2, h3) { scroll-margin-top: 68px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .contents[open] .post-nav { animation: drop 160ms cubic-bezier(.2, 0, 0, 1); }
   }
-  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: 44px; }
-  :is(summary, button):hover { text-decoration: underline; }
-  aside { margin-top: 24px; }
+  .contents .post-nav a { padding: 11px 12px; border-radius: 8px; }
+  .contents .post-nav .sub { padding-left: 28px; text-wrap: pretty; }
+  .contents .post-nav a[aria-current] { background: color-mix(in srgb, var(--link) 9%, var(--bg)); }
+  .contents .post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+  .contents .post-links { position: relative; overflow-y: auto; }
+  .contents .reading { padding-block: 10px; }
+  &:has(> .contents:not([hidden])) :is(figure, h2, h3) { scroll-margin-top: 68px; }
+  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 14px; }
+  --button: 36px;
+  @media (pointer: coarse) { --button: 44px; }
+  @media (hover: hover) {
+    :is(summary, button):hover { text-decoration: underline; }
+    .contents .post-nav a:hover { color: var(--link); text-decoration: underline; }
+  }
   .table-view {
-    width: 96vw;
-    max-width: none;
+    width: fit-content;
+    max-width: calc(100% - 16px);
     max-height: 96dvh;
     border: none;
     border-radius: 12px;
@@ -366,52 +566,64 @@ main:has(> .post-sidebar:not([hidden])) {
     background: var(--bg);
     color: var(--ink);
   }
+  @media (prefers-reduced-motion: no-preference) { .table-view[open] { animation: appear 180ms ease-out; } }
   .table-view::backdrop { background: rgb(0 0 0 / 60%); }
   .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .table-view .table-wrap { max-height: calc(96dvh - 72px); margin: 0; }
+  .table-view .table-wrap { width: auto; max-height: calc(96dvh - 72px); margin: 0; }
+  /* Never narrower than on the page, and wider in step with larger text. */
+  .table-view table { min-width: var(--inline); }
+  @media (min-width: 1200px) { .table-view table { font-size: 16px; line-height: 22px; min-width: calc(var(--inline) * 16 / 14); } }
+  @media (max-width: 799px) { .table-view { max-width: 100%; padding-inline: 8px; } }
   @media (max-width: 730px) {
-    .table-view { width: 100vw; max-height: 100dvh; padding: 0; border-radius: 0; }
+    .table-view { width: 100%; max-width: none; max-height: 100dvh; border-radius: 0; }
     .table-view .table-wrap { max-height: calc(100dvh - 48px); }
-    .table-tools { padding-inline: 12px; }
-    .table-view :is(th, td) { padding-inline: 6px; }
   }
   .table-view thead th { position: sticky; top: 0; z-index: 1; }
   .table-view thead th:first-child { z-index: 2; }
-  .tcap { margin: 24px 0 0; }
+  .tcap { margin: 40px 0 0; }
+  .tcap + .table-wrap { margin-top: calc(var(--button) + 8px); } /* Holds the place of the Expand button. */
+  .tcap + button { display: block; }
+  :is(.tcap + button, .table-tools button) { padding-inline: 6px; margin-inline: -6px; }
+  :is(.tcap + button, .table-tools button, .contents summary):focus-visible { outline-offset: -4px; }
   .table-wrap {
     overflow-x: auto;
-    margin: 12px 0 24px;
+    margin-block: 8px 40px;
   }
   .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   table {
     width: 100%;
     border-spacing: 0;
+    border-block: 1.5px solid var(--heading);
     font-size: 14px;
-    line-height: 1.4;
+    line-height: 20px; /* Whole pixels, or the row rules land between them and vary in weight. */
     text-align: left;
   }
+  .num { font-variant-numeric: tabular-nums; }
   th, td {
-    padding: 10px 8px;
-    background: var(--row, var(--bg));
-    border-bottom: 1px solid var(--rule);
+    padding: 9px var(--pad, 10px);
+    background: var(--bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, var(--bg));
   }
-  thead { --row: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
-  tbody tr:nth-child(even) { --row: color-mix(in srgb, var(--ink) 4%, var(--bg)); }
-  th { font-weight: 600; }
+  th { font-weight: 500; }
+  thead th { color: var(--muted); border-bottom-color: var(--muted); vertical-align: bottom; }
+  tbody th { color: var(--heading); text-wrap: balance; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tr > :last-child { padding-right: 0; }
   th:first-child {
     position: sticky;
     left: 0;
-    border-right: 1px solid var(--rule);
+    padding-left: 0;
   }
   .num th:first-child { min-width: 9em; }
   @media (max-width: 480px) {
     table:not(.num) { table-layout: fixed; overflow-wrap: anywhere; }
-    table:not(.num) :is(th, td) { padding-inline: 4px; font-size: 13px; }
+    table:not(.num) :is(th, td) { padding-inline: 0 8px; font-size: 13px; line-height: 18px; }
   }
+  @media (max-width: 1103px) { .num { --pad: 6px; } }
+  table:not(.num) { max-width: var(--text); margin-inline: auto; }
   .num :is(th, td):not(:first-child) {
     white-space: nowrap;
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 }
 </style>
