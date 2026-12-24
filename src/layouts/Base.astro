@@ -104,31 +104,88 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <script>
       const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
       const image = viewer.querySelector("img")!;
+      const canvas = image.parentElement!;
       const zoom = viewer.querySelector("button")!;
-      function setZoom(expanded: boolean) {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      let link: HTMLAnchorElement | undefined;
+      let thumb: HTMLImageElement;
+      let flight: Animation | undefined;
+
+      // x and y are the point to keep in place, as fractions of the image.
+      function setZoom(expanded: boolean, x = 0.5, y = 0.5, clientX = innerWidth / 2, clientY = innerHeight / 2) {
         viewer.classList.toggle("expanded", expanded);
         zoom.textContent = expanded ? "Fit image" : "Zoom in";
-        const canvas = image.parentElement!;
-        canvas.scrollTo((canvas.scrollWidth - canvas.clientWidth) / 2, (canvas.scrollHeight - canvas.clientHeight) / 2);
+        const box = image.getBoundingClientRect();
+        canvas.scrollBy(box.left + x * box.width - clientX, box.top + y * box.height - clientY);
       }
-      document.querySelectorAll<HTMLAnchorElement>("main a:has(> img)").forEach(link => {
-        link.setAttribute("aria-haspopup", "dialog");
-        link.onclick = event => {
+
+      // The image grows out of its thumbnail and shrinks back into it. A flight under way just turns around.
+      function fly(opening: boolean) {
+        if (flight?.playState === "running") return flight.reverse();
+        flight?.cancel();
+        thumb.style.visibility = "";
+        const to = image.getBoundingClientRect();
+        if (calm.matches || !to.width) return;
+        const box = thumb.getBoundingClientRect();
+        const hole = link!.getBoundingClientRect();
+        const width = Math.min(box.width, box.height * to.width / to.height); // object-fit: contain leaves bands
+        const scale = width / to.width;
+        const x = box.left + box.width / 2 - to.left - to.width / 2;
+        const y = box.top + box.height / 2 - to.top - to.height / 2;
+        const crop = Math.max(0, (1 - hole.width / width) * 50);
+        const round = getComputedStyle(link!).borderRadius;
+        const small = { transform: `translate(${x}px, ${y}px) scale(${scale})`, clipPath: `inset(${crop}% round ${round})` };
+        const full = { transform: "none", clipPath: "inset(0% round 0%)" };
+        thumb.style.visibility = "hidden";
+        const current = flight = image.animate(opening ? [small, full] : [full, small],
+          { duration: opening ? 220 : 180, easing: "cubic-bezier(.2, 0, 0, 1)", fill: "both" });
+        current.onfinish = () => {
+          if (current !== flight) return; // A late event from an earlier flight.
+          if (viewer.open) current.cancel();
+          else thumb.style.visibility = "";
+        };
+      }
+
+      document.querySelectorAll<HTMLAnchorElement>("main a:has(> img)").forEach(a => {
+        a.setAttribute("aria-haspopup", "dialog");
+        a.onclick = event => {
           if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
           event.preventDefault();
-          image.src = link.href;
-          const thumbnail = link.querySelector("img")!;
-          image.alt = thumbnail.alt;
-          image.toggleAttribute("data-plot", thumbnail.matches("img[data-plot], figure img:not([data-photo])"));
+          if (link !== a) {
+            flight?.cancel();
+            if (link) thumb.style.visibility = "";
+            link = a;
+            thumb = a.querySelector("img")!;
+            image.alt = thumb.alt;
+            image.toggleAttribute("data-plot", thumb.matches("img[data-plot], figure img:not([data-photo])"));
+            image.style.setProperty("--ratio", String(thumb.naturalWidth / thumb.naturalHeight || 1.5));
+            // Show what is already loaded, then the original once it can be drawn.
+            image.src = thumb.currentSrc;
+            const original = new Image();
+            original.src = a.href;
+            original.decode().then(() => { if (link === a) image.src = a.href; }, () => {});
+          }
           viewer.showModal();
           setZoom(false);
+          fly(true);
         };
       });
-      zoom.onclick = image.onclick = () => setZoom(!viewer.classList.contains("expanded"));
+      zoom.onclick = () => setZoom(!viewer.classList.contains("expanded"));
+      image.onclick = event => {
+        const box = image.getBoundingClientRect();
+        setZoom(!viewer.classList.contains("expanded"), (event.clientX - box.left) / box.width,
+          (event.clientY - box.top) / box.height, event.clientX, event.clientY);
+      };
       viewer.querySelector<HTMLButtonElement>("#close")!.onclick = () => viewer.close();
       viewer.onclick = event => {
-        if (event.target === viewer || event.target === image.parentElement) viewer.close();
+        if (event.target === viewer || event.target === canvas) viewer.close();
       };
+      // The close event can arrive 100ms late.
+      new MutationObserver(() => {
+        if (viewer.open) return;
+        setZoom(false);
+        fly(false);
+      }).observe(viewer, { attributeFilter: ["open"] });
     </script>
   </body>
 </html>
@@ -211,7 +268,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
   [data-theme="dark"] #theme::before { transform: translateX(64px); }
   @media (prefers-reduced-motion: no-preference) {
-    [data-animate] #theme::before { transition: transform 180ms ease-out; }
+    [data-animate] #theme::before { transition: transform 160ms cubic-bezier(.2, 0, 0, 1); }
+    button { transition: transform 180ms ease-out; }
+    button:active { transform: scale(.97); transition-duration: 80ms; }
   }
   #theme button, .tools button {
     font: 400 14px Inter, "Inter fallback", system-ui, sans-serif;
@@ -227,7 +286,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
     background: transparent;
   }
   #theme button[aria-pressed="true"] { font-weight: 600; color: var(--heading); }
-  #theme button:hover { color: var(--heading); }
   .tools button {
     border: 1px solid var(--rule);
     background: var(--bg);
@@ -240,9 +298,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
   @media (pointer: coarse) {
     #theme button, .tools button { min-height: 44px; }
   }
-  .tools button:hover { border-color: var(--link); }
-  button:active { opacity: 0.8; }
-  button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  @media (hover: hover) {
+    #theme button:hover { color: var(--heading); }
+    .tools button:hover { border-color: var(--link); }
+  }
+  :is(a, button, summary):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   /* Transform the plotted values and their color keys together, including in the viewer. */
   [data-theme="dark"] :is(img[data-plot], figure img:not([data-photo])) {
     filter: invert(1) hue-rotate(180deg) saturate(1.3) contrast(0.84);
@@ -252,7 +312,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
   [data-theme="light"] main :is(img[data-plot], figure img:not([data-photo])) { mix-blend-mode: multiply; }
 
   main a:has(> img) { display: block; cursor: zoom-in; }
-  html:has(dialog[open]) { overflow: hidden; }
+  html { scrollbar-gutter: stable; }
+  /* No backdrop covers the empty scrollbar gutter, so tint it to match. */
+  html:has(dialog[open]) { overflow: hidden; background: color-mix(in srgb, #000 60%, var(--bg)); }
+  html:has(#viewer[open]) { background: color-mix(in srgb, #080808 94%, var(--bg)); }
   #viewer {
     width: 96vw;
     height: 94dvh;
@@ -260,22 +323,30 @@ const url = new URL(Astro.url.pathname, Astro.site);
     max-height: none;
     padding: 0;
     border: none;
+    overflow: visible;
+    flex-direction: column;
+    gap: 12px;
     background: transparent;
   }
-  #viewer[open] { display: flex; flex-direction: column; gap: 12px; }
+  #viewer[open] { display: flex; }
   #viewer::backdrop { background: rgb(8 8 8 / 94%); }
   .tools { display: flex; gap: 8px; justify-content: center; }
-  .canvas { overflow: auto; flex: 1; display: grid; grid-template: 100% / 100%; }
+  .canvas { flex: 1; display: grid; grid-template: 100% / 100%; }
   .canvas img {
     margin: auto;
-    max-width: 100%;
-    max-height: 100%;
+    width: min(100%, (94dvh - 52px) * var(--ratio));
     cursor: zoom-in;
   }
-  .expanded .canvas img { max-width: none; max-height: none; width: max(160%, 960px); cursor: zoom-out; }
+  .expanded .canvas { overflow: auto; }
+  .expanded .canvas img { width: max(160%, 960px); cursor: zoom-out; }
+  /* A closed viewer stays drawn while it fades, but no longer takes clicks. */
+  #viewer:not([open]), #viewer:not([open])::backdrop { pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) {
-    #viewer[open] { animation: appear 180ms ease-out; }
-    @keyframes appear { from { opacity: 0; transform: scale(0.98); } }
+    html { transition: background-color 160ms ease-out; }
+    #viewer, #viewer::backdrop { transition: display 180ms allow-discrete, overlay 180ms allow-discrete, opacity 160ms ease-out; }
+    .tools { transition: opacity 120ms ease-out; }
+    #viewer:not([open]) .tools, #viewer:not([open])::backdrop { opacity: 0; }
+    @starting-style { #viewer[open] .tools, #viewer[open]::backdrop { opacity: 0; } }
   }
 
   *,
@@ -285,6 +356,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
 
   body {
+    display: flow-root;
     margin: 0;
     background: var(--bg);
     color: var(--ink);

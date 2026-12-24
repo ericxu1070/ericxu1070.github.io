@@ -221,7 +221,15 @@ const { before, after, minutes, contents, summary, findings, byline } =
 
   const dialog = document.querySelector<HTMLDialogElement>(".table-view");
   if (dialog) {
+    let restore: (() => void) | undefined;
     dialog.querySelector("button")!.onclick = () => dialog.close();
+    // The close event can arrive 100ms late.
+    new MutationObserver(() => { if (!dialog.open) restore?.(); }).observe(dialog, { attributeFilter: ["open"] });
+    dialog.onclick = event => {
+      const box = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right
+        || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+    };
     document.querySelectorAll<HTMLTableElement>(".post table").forEach((table, i) => {
       let wrap = table.closest<HTMLElement>(".table-wrap");
       if (!wrap) {
@@ -239,10 +247,17 @@ const { before, after, minutes, contents, summary, findings, byline } =
       expand.setAttribute("aria-haspopup", "dialog");
       wrap.before(expand);
       expand.onclick = () => {
+        restore?.();
         dialog.querySelector("strong")!.textContent = label;
+        // Holds the table's place, so the page behind does not move.
+        const hole = document.createElement("div");
+        hole.className = "table-wrap";
+        hole.style.height = wrap.offsetHeight + "px";
+        wrap.replaceWith(hole);
         dialog.append(wrap);
-        dialog.onclose = () => {
-          expand.after(wrap);
+        restore = () => {
+          restore = undefined;
+          hole.replaceWith(wrap);
           expand.focus({ preventScroll: true });
         };
         dialog.showModal();
@@ -372,6 +387,7 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
 .reading progress::-webkit-progress-value { background: var(--link); }
 .reading progress::-moz-progress-bar { background: var(--link); }
 @keyframes landed { 0% { opacity: 1; transform: scaleX(.3); } 14%, 60% { opacity: 1; transform: none; } }
+@keyframes appear { from { opacity: 0; transform: scale(.98); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 .post {
   --gutter: 16px;
@@ -496,7 +512,6 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
   }
   .contents .post-nav a { padding: 11px 12px; border-radius: 8px; }
   .contents .post-nav .sub { padding-left: 28px; text-wrap: pretty; }
-  .contents .post-nav a:hover { color: var(--link); text-decoration: underline; }
   .contents .post-nav a[aria-current] { background: color-mix(in srgb, var(--link) 9%, var(--bg)); }
   .contents .post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
   .contents .post-links { position: relative; overflow-y: auto; overscroll-behavior: contain; }
@@ -505,7 +520,10 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
   button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 14px; }
   --button: 36px;
   @media (pointer: coarse) { --button: 44px; }
-  :is(summary, button):hover { text-decoration: underline; }
+  @media (hover: hover) {
+    :is(summary, button):hover { text-decoration: underline; }
+    .contents .post-nav a:hover { color: var(--link); text-decoration: underline; }
+  }
   .table-view {
     width: fit-content;
     max-width: 96vw;
@@ -516,6 +534,7 @@ main:has(> .post) { max-width: none; padding: 0; overflow-x: clip; }
     background: var(--bg);
     color: var(--ink);
   }
+  @media (prefers-reduced-motion: no-preference) { .table-view[open] { animation: appear 180ms ease-out; } }
   .table-view::backdrop { background: rgb(0 0 0 / 60%); }
   .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .table-view .table-wrap { width: auto; max-height: calc(96dvh - 72px); margin: 0; }
