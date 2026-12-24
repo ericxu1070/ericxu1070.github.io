@@ -24,7 +24,7 @@ if (src) {
   {src && (
     <a href={url} aria-label={post.title} tabindex="-1">
       {lead && post.figure ? (
-        <Plot data-plot src={post.figure} widths={[804, 1120]} quality={70} sizes="(min-width: 852px) 804px, (min-width: 731px) calc(100vw - 48px), 100vw" loading="eager" fetchpriority="high" alt="" />
+        <Plot data-plot src={post.figure} widths={[804, 1200]} quality={70} sizes="(min-width: 852px) 804px, (min-width: 731px) calc(100vw - 48px), 100vw" loading="eager" fetchpriority="high" alt="" />
       ) : (
         <picture>
           <img data-plot src={src} width={size?.width} height={size?.height} alt="" />
