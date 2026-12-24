@@ -164,6 +164,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
     list.addEventListener("scroll", markMore, { passive: true });
     details.addEventListener("toggle", () => {
       if (!details.open) return;
+      measure();
       if (details.getBoundingClientRect().top > 0) details.scrollIntoView();
       if (current) center(current);
     });
@@ -217,7 +218,9 @@ const { before, after, minutes, contents, summary, findings, byline } =
       distance = document.documentElement.scrollHeight - innerHeight;
       const y = scrollY;
       positions = headings.map(h => h.getBoundingClientRect().top + y);
-      overflows = desktop.matches && list.scrollHeight > list.clientHeight;
+      const scrolls = list.scrollHeight > list.clientHeight;
+      list.toggleAttribute("data-overflows", scrolls);
+      overflows = desktop.matches && scrolls;
       markMore();
       highlight();
     };
@@ -302,6 +305,9 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
 }
 .post-nav a[aria-current] { color: var(--link); font-weight: 600; }
 
+/* Only a list that scrolls may keep the wheel; one that fits would swallow it. */
+.post-links[data-overflows] { overscroll-behavior: contain; }
+
 .post-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
@@ -332,7 +338,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   @media (min-width: 1560px) { &::before { display: none; } }
 
   .post-nav { position: relative; display: flex; flex-direction: column; width: 100%; }
-  .post-links { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-bottom: 40px; }
+  .post-links { overflow-y: auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
   .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
   a { position: relative; padding: 4px 8px 4px 60px; }
   .sub { --tick: .32; padding-left: 72px; }
@@ -540,7 +546,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .contents .post-nav .sub { padding-left: 28px; text-wrap: pretty; }
   .contents .post-nav a[aria-current] { background: color-mix(in srgb, var(--link) 9%, var(--bg)); }
   .contents .post-nav a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-  .contents .post-links { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+  .contents .post-links { position: relative; overflow-y: auto; }
   .contents .reading { padding-block: 10px; }
   &:has(> .contents:not([hidden])) :is(figure, h2, h3) { scroll-margin-top: 68px; }
   button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 14px; }
