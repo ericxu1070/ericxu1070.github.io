@@ -404,7 +404,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .post-title { max-width: 270px; padding: 0 0 2px 36px; font-size: 15px; font-weight: 600; color: var(--heading); text-wrap: balance; }
   .reading { order: -1; display: flex; gap: 0; padding: 0 0 12px 36px; }
   .post-title { order: -2; }
-  @media (max-height: 640px) { .post-title { display: none; } }
+  @media (max-height: 640px), (max-width: 1239px) { .post-title { display: none; } }
   progress { position: absolute; opacity: 0; width: 1px; }
   .time-left::before { content: "\00a0·\00a0"; }
 
@@ -519,6 +519,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   img { max-width: 100%; height: auto; }
   pre { overflow-x: auto; font-size: 14px; line-height: 1.5; }
   .label, .note, .byline .muted, figcaption, .tcap { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .back a { position: relative; z-index: 5; } /* Stays in reach above the open contents. */
   .byline { margin-bottom: 12px; }
   .byline .meta { margin-top: 4px; }
   .refs ol { padding-left: 1.6em; }
