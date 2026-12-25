@@ -1,7 +1,7 @@
 ---
 import { preparePost } from "./post.js";
 
-const { before, after, minutes, contents, summary, findings, byline } =
+const { title, before, after, minutes, contents, summary, findings, byline } =
   preparePost(await Astro.slots.render("default"));
 ---
 
@@ -18,7 +18,8 @@ const { before, after, minutes, contents, summary, findings, byline } =
         <span class="remaining" data-minutes={minutes}>{minutes} min left</span>
       </summary>
       <nav class="post-nav" aria-label="Table of contents">
-        <div class="post-links" style={`--rows: ${contents.length}`}>
+        <a class="post-title" href="#top" set:html={title} />
+        <div class="post-links">
           {contents.map(({ id, title, sub }) => (
             <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }}><span set:html={title} /></a>
           ))}
@@ -61,9 +62,9 @@ const { before, after, minutes, contents, summary, findings, byline } =
   const nav = document.querySelector<HTMLElement>(".post-nav");
   if (sidebar && details && nav) {
     const desktop = matchMedia("(min-width: 1024px) and (hover: hover)");
-    const covers = matchMedia("(max-width: 1727px)"); // The open titles would cover part of a wide table.
+    const covers = matchMedia("(max-width: 1694px)"); // The open titles would cover part of a wide table.
     const list = nav.querySelector<HTMLElement>(".post-links")!;
-    const links = Array.from(nav.querySelectorAll("a"));
+    const links = Array.from(list.querySelectorAll("a"));
     const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
     const label = details.querySelector<HTMLElement>(".current-section")!;
     const progress = nav.querySelector("progress")!;
@@ -76,6 +77,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
     // One timer instead of transition-delay, which would freeze a half-open panel when the pointer leaves early.
     let timer: number;
     let frame: number;
+    let closedAt = 0;
     function show(open: boolean, wait = 0) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
@@ -85,6 +87,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
         timer = window.setTimeout(() => { frame = requestAnimationFrame(() => show(open)); }, wait);
         return;
       }
+      if (sidebar!.hasAttribute("data-open") && !open) closedAt = performance.now();
       sidebar!.toggleAttribute("data-open", open);
       const focused = document.activeElement as HTMLElement;
       if (!open && sidebar!.contains(focused)) focused.blur(); // Never leave focus on a hidden label.
@@ -109,9 +112,8 @@ const { before, after, minutes, contents, summary, findings, byline } =
       const settled = Math.abs(lens.toY - lens.y) < 0.3 && Math.abs(lens.toSize - lens.size) < 0.004;
       if (settled) { lens.y = lens.toY; lens.size = lens.toSize; }
       const rows = links.map(link => link.getBoundingClientRect());
-      const reach = 1.3 * (rows.at(-1)!.bottom - rows[0].top) / rows.length;
       links.forEach((link, i) => {
-        const away = (rows[i].top + rows[i].height / 2 - lens.y) / reach;
+        const away = (rows[i].top + 14 - lens.y) / 44;
         link.style.setProperty("--near", (lens.size * Math.exp(-away * away)).toFixed(3));
       });
       lens.frame = settled ? 0 : requestAnimationFrame(swell);
@@ -124,7 +126,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
     sidebar.addEventListener("pointerenter", event => {
       if (event.pointerType === "touch" || event.buttons) return;
       // Returning while it is still closing reverses at once.
-      show(true, getComputedStyle(sidebar).clipPath.includes("320px") ? 80 : 0);
+      show(true, performance.now() - closedAt > 120 ? 80 : 0);
     });
     sidebar.addEventListener("pointerleave", event => {
       if (event.pointerType !== "touch" && !sidebar.querySelector(":focus-visible")) show(false, 240);
@@ -134,7 +136,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
       if (!target.matches(":focus-visible")) return;
       show(true);
       const row = target.getBoundingClientRect();
-      if (target.matches("a")) magnify(1, row.top + row.height / 2);
+      if (list.contains(target)) magnify(1, row.top + 14);
     });
     sidebar.addEventListener("focusout", event => {
       if (!document.hasFocus()) return; // Switching windows keeps the reader's place.
@@ -155,7 +157,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
       dismissed = false;
     });
     sidebar.addEventListener("pointermove", event => {
-      if (restingAt === undefined || event.buttons || Math.abs(event.clientY - restingAt) <= links[0].offsetHeight / 2) return;
+      if (restingAt === undefined || event.buttons || Math.abs(event.clientY - restingAt) <= 14) return;
       restingAt = undefined;
       show(true, 80);
     });
@@ -180,13 +182,13 @@ const { before, after, minutes, contents, summary, findings, byline } =
       }
     });
     nav.addEventListener("click", event => {
-      if (!(event.target as Element).closest("a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // detail is 0 for keyboard clicks, which have no pointerdown of their own.
       if (desktop.matches && tapToOpen && event.detail) {
         event.preventDefault();
         show(true);
         return;
       }
+      if (!(event.target as Element).closest("a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
       details.open = false;
       if (covers.matches) {
         show(false);
@@ -200,6 +202,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
     };
     list.addEventListener("scroll", () => {
       markMore();
+      if (overflows) highlight();
       if (lens.toSize) magnify(1); // The rows moved under a still pointer.
     }, { passive: true });
     details.addEventListener("toggle", () => {
@@ -210,11 +213,18 @@ const { before, after, minutes, contents, summary, findings, byline } =
     });
 
     let positions: number[] = [];
+    let page: number[] = []; // The same points on the page and on the line: top, each heading, end.
+    let line: number[] = [];
+    const onLine = (y: number) => {
+      const i = Math.max(1, page.findIndex(point => point >= y));
+      return line[i - 1] + (line[i] - line[i - 1]) * (y - page[i - 1]) / (page[i] - page[i - 1] || 1);
+    };
     let distance = 0;
     let overflows = false;
     // Runs on every scroll: all layout reads come before the first write.
     const highlight = () => {
       const y = scrollY;
+      if (overflows) line = trackPoints();
       const atEnd = y >= distance - 1;
       const offset = desktop.matches ? 24 : 68;
       let index = positions.findLastIndex(top => top <= y + offset + 8);
@@ -240,29 +250,33 @@ const { before, after, minutes, contents, summary, findings, byline } =
         if (percent.textContent !== label) percent.textContent = label;
       }
       if (desktop.matches) {
-        const start = positions[index] - offset;
-        const end = Math.min(distance, (positions[index + 1] ?? Infinity) - offset);
-        const read = atEnd ? 1 : Math.min(1, Math.max(0, (y - start) / (end - start)));
-        active.style.setProperty("--read", String(0.3 + 0.7 * read));
+        const from = onLine(Math.max(0, y));
+        nav.style.setProperty("--from", from + "px");
+        nav.style.setProperty("--length", String(onLine(Math.min(page.at(-1)!, y + innerHeight)) - from));
       } else details.style.setProperty("--progress", String(value / 100));
 
       if (current === active) return;
       current?.removeAttribute("aria-current");
       active.setAttribute("aria-current", "location");
       current = active;
-      links.forEach((link, i) => link.classList.toggle("read", i < index));
       label.textContent = active.textContent;
     };
 
+    const trackPoints = () => [0, ...links.map(link => Math.min(nav.clientHeight, Math.max(0, list.offsetTop + link.offsetTop - list.scrollTop + 14))), nav.clientHeight];
     const measure = () => {
       distance = document.documentElement.scrollHeight - innerHeight;
       const y = scrollY;
       positions = headings.map(h => h.getBoundingClientRect().top + y);
+      page = [0, ...positions, document.documentElement.scrollHeight];
+      // Each row is as tall as its section is long.
+      if (desktop.matches) links.forEach((link, i) => { link.style.flexGrow = String(page[i + 2] - page[i + 1]); });
       const scrolls = list.scrollHeight > list.clientHeight;
       list.toggleAttribute("data-overflows", scrolls);
       overflows = desktop.matches && scrolls;
+      line = trackPoints();
       markMore();
       highlight();
+      sidebar.toggleAttribute("data-ready", true);
     };
 
     const layout = () => {
@@ -348,18 +362,21 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
 /* Only a list that scrolls may keep the wheel; one that fits would swallow it. */
 .post-links[data-overflows] { overscroll-behavior: contain; }
 
+.contents .post-title { display: none; }
 .post-sidebar {
+  --hover: clamp(56px, 50vw - 500px, 240px); /* The empty margin, short of a wide table. */
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 4;
-  width: 376px;
-  padding: clamp(16px, 5dvh, 56px) 0;
+  width: 360px;
+  padding: 24px 0;
   font-size: 14px;
   line-height: 20px;
-  /* At rest only the first 56px exist, for the eye and for hit testing alike. */
-  clip-path: inset(0 320px 0 0);
-  transition: clip-path 0s 120ms;
+  /* At rest only the margin exists, for the eye and for hit testing alike. */
+  clip-path: inset(0 calc(360px - var(--hover)) 0 0);
+  transition: clip-path 0s 200ms, opacity 200ms;
   &:not([hidden]) { display: flex; }
+  &:not([data-ready]) { opacity: 0; } /* The dots find their places first. */
 
   /* The page's own color, so it only shows where a table or the text runs under the titles: that part fades away. */
   &::before {
@@ -368,67 +385,88 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     inset: 0;
     background: linear-gradient(to right, var(--bg) 84%, transparent);
     opacity: 0;
-    transition: opacity 80ms ease-in 40ms;
+    transition: opacity 120ms ease-in 80ms;
   }
 
-  .post-nav { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; }
-  .post-links { display: flex; flex-direction: column; flex: 0 1 auto; height: calc(var(--rows) * 60px); overflow: hidden auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
-  .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
-  /* The rows share the height of the window. */
-  a {
-    position: relative;
-    flex: 1 0 auto;
-    display: flex;
-    align-items: center;
-    padding: 4px 0 4px 60px;
-    color: color-mix(in srgb, var(--heading) calc(var(--near, 0) * 100%), var(--muted));
+  .post-nav { position: relative; display: flex; flex-direction: column; width: 100%; }
+  /* The line is the whole page; its thick part is what the window shows. */
+  .post-nav::before, .post-nav::after { content: ""; position: absolute; left: 20px; top: 0; width: 1px; }
+  .post-nav::before { height: 100%; background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
+  .post-nav::after {
+    left: 19px;
+    width: 3px;
+    height: 1px;
+    background: var(--link);
+    transform: translateY(var(--from, 0)) scaleY(var(--length, 0));
+    transform-origin: top;
   }
-  .sub { --tick: .32; padding-left: 72px; }
 
-  /* Ticks are full-length bars scaled down, so only transform changes. */
-  a::before, a::after {
-    content: "";
-    position: absolute;
-    left: 20px;
-    top: calc(50% - 1px);
-    width: 28px;
-    height: 2px;
-    border-radius: 1px;
-    background: color-mix(in srgb, var(--muted) 72%, var(--bg));
-    transform: scaleX(min(1, var(--tick, .57) + .4 * var(--near, 0)));
-    transform-origin: left;
-    transition: transform 160ms cubic-bezier(.2, 0, 0, 1), background-color 160ms;
-  }
-  a::after { top: calc(50% - 1.5px); height: 3px; transform: scaleX(0); background: var(--link); transition: none; }
-  .read::before { background: var(--muted); }
-  a[aria-current] { --tick: 1; }
-  a[aria-current]::before { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
-  a[aria-current]::after { transform: scaleX(var(--read, .3)); }
-
-  a > span, .reading { opacity: 0; transition: opacity 80ms ease-out; }
-  a > span { max-width: 216px; text-wrap: balance; transform: scale(calc(1 + .4 * var(--near, 0))); transform-origin: left; }
-  a:focus-visible { outline: none; }
-  a:focus-visible > span { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
-  .reading { display: flex; gap: 0; padding: 10px 8px 2px 60px; }
+  .post-title { max-width: 270px; padding: 0 0 2px 36px; font-size: 15px; font-weight: 600; color: var(--heading); text-wrap: balance; }
+  .reading { order: -1; display: flex; gap: 0; padding: 0 0 12px 36px; }
+  .post-title { order: -2; }
+  @media (max-height: 640px) { .post-title { display: none; } }
   progress { position: absolute; opacity: 0; width: 1px; }
   .time-left::before { content: "\00a0·\00a0"; }
+
+  /* Only what shows is a link: the dots at rest, the titles too once open, never the gaps between. */
+  a, a > span { pointer-events: none; }
+  .post-links { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
+  .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
+  .post-links a {
+    position: relative;
+    flex: 1 0 0%;
+    min-height: min-content;
+    padding: 4px 0 4px 36px;
+    color: color-mix(in srgb, var(--heading) calc(var(--near, 0) * 100%), var(--muted));
+  }
+  .post-links .sub { --dot: 3px; padding-left: 48px; }
+  .post-links a::before {
+    content: "";
+    position: absolute;
+    left: calc(20.5px - var(--dot, 5px) / 2);
+    top: calc(14px - var(--dot, 5px) / 2);
+    width: var(--dot, 5px);
+    height: var(--dot, 5px);
+    border-radius: 50%;
+    background: var(--muted);
+    box-shadow: 0 0 0 2px var(--bg);
+    transform: scale(calc(1 + .6 * var(--near, 0)));
+  }
+  .post-links a[aria-current] { color: var(--link); }
+  .post-links a[aria-current]::before { background: var(--link); }
+
+  a > span, .post-title, .reading { opacity: 0; transition: opacity 200ms ease-out; }
+  a > span {
+    display: block;
+    position: relative;
+    width: fit-content;
+    max-width: 216px;
+    text-wrap: balance;
+    transform: scale(calc(1 + .3 * var(--near, 0)));
+    transform-origin: left 10px;
+  }
+  a > span::before { content: ""; position: absolute; inset: -4px auto -4px -48px; width: 56px; pointer-events: auto; }
+  a:focus-visible { outline: none; }
+  :is(a > span, .post-title) { border-radius: 3px; }
+  a:focus-visible > span { outline: 2px solid var(--link); outline-offset: 2px; }
+  .post-title:focus-visible { text-decoration: underline; }
 
   &[data-open] {
     clip-path: inset(0);
     transition-delay: 0s;
-    &::before { opacity: 1; transition: opacity 50ms ease-out; }
-    a::before { transition: background-color 160ms; } /* The script moves the ticks now. */
-    a > span, .reading { opacity: 1; transition: opacity 120ms ease-out 40ms; }
-    a:active > span { opacity: .6; }
+    &::before { opacity: 1; transition: opacity 80ms ease-out; }
+    a > span, .post-title, .reading { opacity: 1; }
+    a > span, .post-title { pointer-events: auto; }
+    a > span::before { right: 0; width: auto; }
+    a:active > span, .post-title:active { opacity: .6; }
   }
   @media (prefers-reduced-motion: reduce) {
-    a::before { transition: none; }
     a:not([aria-current]):hover { color: var(--heading); }
   }
   @media (forced-colors: active) {
     &::before { background: Canvas; }
-    a::before { background: CanvasText !important; }
-    a::after { background: Highlight; }
+    .post-nav::before, .post-links a::before { background: CanvasText; }
+    .post-nav::after { background: Highlight; }
   }
 }
 @media print { .post-sidebar, .post .contents { display: none !important; } }
