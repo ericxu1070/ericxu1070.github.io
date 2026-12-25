@@ -72,7 +72,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
       <p>We tested FourCastNet 3 on seven past heat waves and cold outbreaks. For each event, we ran two forecasts three weeks in advance, one with direct sampling and one with <a class="nowrap" target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.27066">rare-event sampling</a>.</p>
       <figure>
         <a href="/blog/aires/maps.png">
-          <Plot data-plot src="/blog/aires/maps.png" widths={[780, 1040, 1200]} sizes="(min-width: 1180px) 1040px, (min-width: 852px) 804px, (min-width: 731px) calc(100vw - 48px), 100vw" loading="eager" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
+          <Plot data-plot src="/blog/aires/maps.png" widths={[720, 1080]} sizes="(min-width: 768px) 720px, (min-width: 731px) calc(100vw - 48px), calc(100vw - 32px)" loading="eager" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
         </a>
         <figcaption>Temperature anomalies during the 2021 Pacific Northwest heat dome (top) and Winter Storm Elliott in 2022 (bottom). Boxes mark the target regions.</figcaption>
       </figure>
@@ -226,11 +226,9 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   .research + h3 { margin-top: 32px; }
   .muted, figcaption { font-size: 14px; color: var(--muted); }
   .research > p, .research ~ p { max-width: 720px; }
-  /* The maps break out of the column; their caption stays on it. */
-  figure { --out: 0px; margin: 28px calc(-1 * var(--out)); }
-  @media (min-width: 1180px) { figure { --out: 118px; } }
+  figure { max-width: 720px; margin: 28px 0; }
   figure img { display: block; width: 100%; height: auto; }
-  figcaption { line-height: 1.5; max-width: 720px; margin: 14px var(--out) 0; }
+  figcaption { line-height: 1.5; margin-top: 14px; }
   article .muted a { display: inline-block; margin-left: 12px; line-height: 2; }
   details { margin-top: 24px; }
   @media (min-width: 731px) {
@@ -255,7 +253,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
   @media (max-width: 730px) {
     header { display: block; position: relative; }
     .name + p { font-size: 19px; }
-    figure { --out: 16px; }
     .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; margin: 0; }
     header:has(.portrait) .name { margin-right: 96px; }
     h1 { line-height: 80px; margin: 0; }

@@ -24,7 +24,7 @@ if (src) {
   {src && (
     <a href={url} aria-label={post.title} tabindex="-1">
       {lead && post.figure ? (
-        <Plot data-plot src={post.figure} widths={[804, 1200]} quality={70} sizes="(min-width: 852px) 804px, (min-width: 731px) calc(100vw - 48px), 100vw" loading="eager" fetchpriority="high" alt="" />
+        <Plot data-plot src={post.figure} widths={[720, 1080]} quality={70} sizes="(min-width: 768px) 720px, (min-width: 731px) calc(100vw - 48px), calc(100vw - 32px)" loading="eager" fetchpriority="high" alt="" />
       ) : (
         <picture>
           <img data-plot src={src} width={size?.width} height={size?.height} alt="" />
@@ -49,13 +49,12 @@ if (src) {
   .muted { font-size: 14px; }
   .lead { display: block; }
   .lead :global(img) { max-height: none; margin-bottom: 20px; }
-  .lead > div { max-width: 720px; }
+  .lead > * { max-width: 720px; }
   .lead h2 { font-size: 26px; line-height: 1.2; letter-spacing: -0.018em; text-wrap: balance; }
   .lead .muted { margin-bottom: 10px; }
   h2 a { color: var(--heading); text-decoration: none; }
   h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   @media (max-width: 730px) {
     h2 { text-wrap: balance; }
-    .lead > a { margin-inline: -16px; }
   }
 </style>
