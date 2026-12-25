@@ -69,5 +69,6 @@ export function preparePost(markup) {
     siblings.splice(siblings.indexOf(start), 0, ...parse("<!--post-nav-->").children);
   }
   const [before, after = ""] = renderSync(page).split("<!--post-nav-->");
-  return { before, after, minutes, contents, summary, findings: !!excerpt, byline };
+  const title = text(querySelector(page, "h1") ?? {});
+  return { title, before, after, minutes, contents, summary, findings: !!excerpt, byline };
 }
