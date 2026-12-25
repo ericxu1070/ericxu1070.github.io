@@ -61,7 +61,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
   const nav = document.querySelector<HTMLElement>(".post-nav");
   if (sidebar && details && nav) {
     const desktop = matchMedia("(min-width: 1024px) and (hover: hover)");
-    const covers = matchMedia("(max-width: 1359px)"); // The open labels would sit on the text.
+    const covers = matchMedia("(max-width: 1727px)"); // The open titles would cover part of a wide table.
     const list = nav.querySelector<HTMLElement>(".post-links")!;
     const links = Array.from(nav.querySelectorAll("a"));
     const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
@@ -155,7 +155,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
       dismissed = false;
     });
     sidebar.addEventListener("pointermove", event => {
-      if (restingAt === undefined || event.buttons || Math.abs(event.clientY - restingAt) <= 14) return;
+      if (restingAt === undefined || event.buttons || Math.abs(event.clientY - restingAt) <= links[0].offsetHeight / 2) return;
       restingAt = undefined;
       show(true, 80);
     });
