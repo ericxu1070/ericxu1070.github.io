@@ -18,7 +18,7 @@ const { title, before, after, minutes, contents, summary, findings, byline } =
         <span class="remaining" data-minutes={minutes}>{minutes} min left</span>
       </summary>
       <nav class="post-nav" aria-label="Table of contents">
-        <a class="post-title" href="#">{title}</a>
+        <a class="post-title" href="#top" set:html={title} />
         <div class="post-links">
           {contents.map(({ id, title, sub }) => (
             <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }}><span set:html={title} /></a>
@@ -182,13 +182,13 @@ const { title, before, after, minutes, contents, summary, findings, byline } =
       }
     });
     nav.addEventListener("click", event => {
-      if (!(event.target as Element).closest("a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // detail is 0 for keyboard clicks, which have no pointerdown of their own.
       if (desktop.matches && tapToOpen && event.detail) {
         event.preventDefault();
         show(true);
         return;
       }
+      if (!(event.target as Element).closest("a") || event.ctrlKey || event.metaKey || event.shiftKey) return;
       details.open = false;
       if (covers.matches) {
         show(false);
@@ -262,7 +262,7 @@ const { title, before, after, minutes, contents, summary, findings, byline } =
       label.textContent = active.textContent;
     };
 
-    const trackPoints = () => [0, ...links.map(link => list.offsetTop + link.offsetTop - list.scrollTop + 14), nav.clientHeight];
+    const trackPoints = () => [0, ...links.map(link => Math.min(nav.clientHeight, Math.max(0, list.offsetTop + link.offsetTop - list.scrollTop + 14))), nav.clientHeight];
     const measure = () => {
       distance = document.documentElement.scrollHeight - innerHeight;
       const y = scrollY;
@@ -408,6 +408,8 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   progress { position: absolute; opacity: 0; width: 1px; }
   .time-left::before { content: "\00a0·\00a0"; }
 
+  /* Only what shows is a link: the dots at rest, the titles too once open, never the gaps between. */
+  a, a > span { pointer-events: none; }
   .post-links { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
   .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
   .post-links a {
@@ -415,7 +417,6 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     flex: 1 0 0%;
     min-height: min-content;
     padding: 4px 0 4px 36px;
-    pointer-events: none; /* Only the title and its dot are the link, not the gap below. */
     color: color-mix(in srgb, var(--heading) calc(var(--near, 0) * 100%), var(--muted));
   }
   .post-links .sub { --dot: 3px; padding-left: 48px; }
@@ -441,11 +442,10 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     width: fit-content;
     max-width: 216px;
     text-wrap: balance;
-    pointer-events: auto;
     transform: scale(calc(1 + .3 * var(--near, 0)));
     transform-origin: left 10px;
   }
-  a > span::before { content: ""; position: absolute; inset: -4px 0 -4px -48px; }
+  a > span::before { content: ""; position: absolute; inset: -4px auto -4px -48px; width: 56px; pointer-events: auto; }
   a:focus-visible { outline: none; }
   :is(a > span, .post-title) { border-radius: 3px; }
   a:focus-visible > span { outline: 2px solid var(--link); outline-offset: 2px; }
@@ -456,6 +456,8 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     transition-delay: 0s;
     &::before { opacity: 1; transition: opacity 80ms ease-out; }
     a > span, .post-title, .reading { opacity: 1; }
+    a > span, .post-title { pointer-events: auto; }
+    a > span::before { right: 0; width: auto; }
     a:active > span, .post-title:active { opacity: .6; }
   }
   @media (prefers-reduced-motion: reduce) {
