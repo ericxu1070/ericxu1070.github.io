@@ -18,7 +18,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
         <span class="remaining" data-minutes={minutes}>{minutes} min left</span>
       </summary>
       <nav class="post-nav" aria-label="Table of contents">
-        <div class="post-links">
+        <div class="post-links" style={`--rows: ${contents.length}`}>
           {contents.map(({ id, title, sub }) => (
             <a href={`#${encodeURIComponent(id)}`} class:list={{ sub }}><span set:html={title} /></a>
           ))}
@@ -61,7 +61,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
   const nav = document.querySelector<HTMLElement>(".post-nav");
   if (sidebar && details && nav) {
     const desktop = matchMedia("(min-width: 1024px) and (hover: hover)");
-    const covers = matchMedia("(max-width: 1559px)"); // The open panel would sit on the article.
+    const covers = matchMedia("(max-width: 1359px)"); // The open labels would sit on the text.
     const list = nav.querySelector<HTMLElement>(".post-links")!;
     const links = Array.from(nav.querySelectorAll("a"));
     const headings = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
@@ -79,6 +79,7 @@ const { before, after, minutes, contents, summary, findings, byline } =
     function show(open: boolean, wait = 0) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
+      if (!open && !wait) magnify(0);
       if (wait) {
         // On a busy page the timer can beat a queued pointerleave; a frame delivers pending input first.
         timer = window.setTimeout(() => { frame = requestAnimationFrame(() => show(open)); }, wait);
@@ -88,16 +89,52 @@ const { before, after, minutes, contents, summary, findings, byline } =
       const focused = document.activeElement as HTMLElement;
       if (!open && sidebar!.contains(focused)) focused.blur(); // Never leave focus on a hidden label.
     }
+
+    // The titles swell around the pointer, like a dock. The rows themselves never move, so aiming stays steady.
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const lens = { y: 0, size: 0, toY: 0, toSize: 0, last: 0, frame: 0 };
+    function magnify(size: number, y = lens.toY) {
+      lens.toSize = calm.matches ? 0 : size;
+      lens.toY = y;
+      if (lens.size < 0.01) lens.y = y; // Grow in place rather than slide in from the last spot.
+      if (lens.frame) return;
+      lens.last = performance.now();
+      lens.frame = requestAnimationFrame(swell);
+    }
+    function swell(now: number) {
+      const step = 1 - Math.exp(-Math.max(0, now - lens.last) / 45);
+      lens.last = now;
+      lens.y += (lens.toY - lens.y) * step;
+      lens.size += (lens.toSize - lens.size) * step;
+      const settled = Math.abs(lens.toY - lens.y) < 0.3 && Math.abs(lens.toSize - lens.size) < 0.004;
+      if (settled) { lens.y = lens.toY; lens.size = lens.toSize; }
+      const rows = links.map(link => link.getBoundingClientRect());
+      const reach = 1.3 * (rows.at(-1)!.bottom - rows[0].top) / rows.length;
+      links.forEach((link, i) => {
+        const away = (rows[i].top + rows[i].height / 2 - lens.y) / reach;
+        link.style.setProperty("--near", (lens.size * Math.exp(-away * away)).toFixed(3));
+      });
+      lens.frame = settled ? 0 : requestAnimationFrame(swell);
+    }
+    sidebar.addEventListener("pointermove", event => {
+      if (event.pointerType !== "touch") magnify(1, event.clientY);
+    });
+    sidebar.addEventListener("pointerleave", () => magnify(0));
+
     sidebar.addEventListener("pointerenter", event => {
       if (event.pointerType === "touch" || event.buttons) return;
       // Returning while it is still closing reverses at once.
-      show(true, getComputedStyle(sidebar).clipPath.includes("240px") ? 80 : 0);
+      show(true, getComputedStyle(sidebar).clipPath.includes("320px") ? 80 : 0);
     });
     sidebar.addEventListener("pointerleave", event => {
       if (event.pointerType !== "touch" && !sidebar.querySelector(":focus-visible")) show(false, 240);
     });
     sidebar.addEventListener("focusin", event => {
-      if ((event.target as Element).matches(":focus-visible")) show(true);
+      const target = event.target as Element;
+      if (!target.matches(":focus-visible")) return;
+      show(true);
+      const row = target.getBoundingClientRect();
+      if (target.matches("a")) magnify(1, row.top + row.height / 2);
     });
     sidebar.addEventListener("focusout", event => {
       if (!document.hasFocus()) return; // Switching windows keeps the reader's place.
@@ -161,7 +198,10 @@ const { before, after, minutes, contents, summary, findings, byline } =
     const markMore = () => {
       list.toggleAttribute("data-more", overflows && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
     };
-    list.addEventListener("scroll", markMore, { passive: true });
+    list.addEventListener("scroll", () => {
+      markMore();
+      if (lens.toSize) magnify(1); // The rows moved under a still pointer.
+    }, { passive: true });
     details.addEventListener("toggle", () => {
       if (!details.open) return;
       measure();
@@ -312,35 +352,37 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 4;
-  width: 296px;
-  height: fit-content;
-  max-height: calc(100dvh - 32px);
-  margin-block: auto;
-  padding: 16px 24px 16px 0; /* Reaches past the surface to catch a pointer that leaves diagonally. */
+  width: 376px;
+  padding: clamp(16px, 5dvh, 56px) 0;
   font-size: 14px;
   line-height: 20px;
   /* At rest only the first 56px exist, for the eye and for hit testing alike. */
-  clip-path: inset(0 240px 0 0);
+  clip-path: inset(0 320px 0 0);
   transition: clip-path 0s 120ms;
   &:not([hidden]) { display: flex; }
 
-  /* The surface arrives before the labels and leaves after them, so text never shows through text. */
+  /* The page's own color, so it only shows where a table or the text runs under the titles: that part fades away. */
   &::before {
     content: "";
     position: absolute;
-    inset: 4px 16px 4px 8px;
-    border-radius: 12px;
-    background: light-dark(var(--bg), #1c1c1c);
-    box-shadow: 0 0 0 1px var(--rule), 0 12px 32px -12px rgb(0 0 0 / 28%);
+    inset: 0;
+    background: linear-gradient(to right, var(--bg) 84%, transparent);
     opacity: 0;
     transition: opacity 80ms ease-in 40ms;
   }
-  @media (min-width: 1560px) { &::before { display: none; } }
 
-  .post-nav { position: relative; display: flex; flex-direction: column; width: 100%; }
-  .post-links { overflow-y: auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
+  .post-nav { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; }
+  .post-links { display: flex; flex-direction: column; flex: 0 1 auto; height: calc(var(--rows) * 60px); overflow: hidden auto; scrollbar-width: none; scroll-padding-bottom: 40px; }
   .post-links[data-more] { mask-image: linear-gradient(to top, transparent, #000 40px); }
-  a { position: relative; padding: 4px 8px 4px 60px; }
+  /* The rows share the height of the window. */
+  a {
+    position: relative;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 4px 0 4px 60px;
+    color: color-mix(in srgb, var(--heading) calc(var(--near, 0) * 100%), var(--muted));
+  }
   .sub { --tick: .32; padding-left: 72px; }
 
   /* Ticks are full-length bars scaled down, so only transform changes. */
@@ -348,26 +390,23 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     content: "";
     position: absolute;
     left: 20px;
-    top: 13px;
+    top: calc(50% - 1px);
     width: 28px;
     height: 2px;
     border-radius: 1px;
     background: color-mix(in srgb, var(--muted) 72%, var(--bg));
-    transform: scaleX(var(--tick, .57));
+    transform: scaleX(min(1, var(--tick, .57) + .4 * var(--near, 0)));
     transform-origin: left;
     transition: transform 160ms cubic-bezier(.2, 0, 0, 1), background-color 160ms;
   }
-  a::after { top: 12.5px; height: 3px; transform: scaleX(0); background: var(--link); transition: none; }
+  a::after { top: calc(50% - 1.5px); height: 3px; transform: scaleX(0); background: var(--link); transition: none; }
   .read::before { background: var(--muted); }
-  a:hover { --tick: .75; }
-  .sub:not([aria-current]):hover { --tick: .5; }
   a[aria-current] { --tick: 1; }
   a[aria-current]::before { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
   a[aria-current]::after { transform: scaleX(var(--read, .3)); }
 
-  a > span, .reading { opacity: 0; transition: opacity 80ms ease-out, transform 0s 120ms; }
-  a > span { display: block; width: fit-content; transform: translateX(-6px); text-wrap: pretty; }
-  a:not([aria-current]):hover { color: var(--heading); }
+  a > span, .reading { opacity: 0; transition: opacity 80ms ease-out; }
+  a > span { max-width: 216px; text-wrap: balance; transform: scale(calc(1 + .4 * var(--near, 0))); transform-origin: left; }
   a:focus-visible { outline: none; }
   a:focus-visible > span { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 3px; }
   .reading { display: flex; gap: 0; padding: 10px 8px 2px 60px; }
@@ -375,22 +414,19 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .time-left::before { content: "\00a0·\00a0"; }
 
   &[data-open] {
-    clip-path: inset(-48px);
+    clip-path: inset(0);
     transition-delay: 0s;
     &::before { opacity: 1; transition: opacity 50ms ease-out; }
-    a > span, .reading {
-      opacity: 1;
-      transform: none;
-      transition: opacity 120ms ease-out 40ms, transform 160ms cubic-bezier(.2, 0, 0, 1) 40ms, color 120ms;
-    }
+    a::before { transition: background-color 160ms; } /* The script moves the ticks now. */
+    a > span, .reading { opacity: 1; transition: opacity 120ms ease-out 40ms; }
     a:active > span { opacity: .6; }
   }
   @media (prefers-reduced-motion: reduce) {
     a::before { transition: none; }
-    &, &[data-open] { a > span, .reading { transform: none; transition: opacity 80ms linear; } }
+    a:not([aria-current]):hover { color: var(--heading); }
   }
   @media (forced-colors: active) {
-    &::before { border: 1px solid CanvasText; }
+    &::before { background: Canvas; }
     a::before { background: CanvasText !important; }
     a::after { background: Highlight; }
   }
@@ -424,7 +460,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
 .post {
   --gutter: 16px;
   --text: 660px;
-  /* Figures and tables break out of the text column; the gutter keeps them clear of the rail's ticks. */
+  /* Tables break out of the text column; the gutter keeps them clear of the rail's ticks. */
   --wide: min(960px, 100cqw - 2 * var(--gutter));
   max-width: calc(var(--text) + 2 * var(--gutter));
   margin: 0 auto;
@@ -450,13 +486,12 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .refs ol { padding-left: 1.6em; }
   .refs li { font-size: 14px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
 
-  :is(figure, .table-wrap) { width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
-  figure { margin-block: 36px 40px; }
+  .table-wrap { width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
+  figure { margin: 36px 0 40px; }
   :is(h2, h3) + figure { margin-top: 20px; }
-  @media (max-width: 767px) { figure { --wide: 100cqw; } }
   figure img { display: block; width: 100%; }
   figure :is(img.narrow, a:has(> img.narrow)) { max-width: 560px; margin: 0 auto; }
-  figcaption { max-width: min(var(--text), 100cqw - 2 * var(--gutter)); margin: 14px auto 0; }
+  figcaption { margin-top: 14px; }
   :is(figcaption, .tcap) strong { color: var(--heading); font-weight: 600; }
 
   /* The rail's tick appears beside the heading or caption you jumped to. */
@@ -483,7 +518,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     position: sticky;
     top: 0;
     z-index: 3;
-    /* Full width, so wide figures do not show beside it. */
+    /* Full width, so wide tables do not show beside it. */
     --edge: calc((100cqw - min(var(--text), 100cqw - 2 * var(--gutter))) / 2);
     width: 100cqw;
     margin: 12px calc((100% - 100cqw) / 2);

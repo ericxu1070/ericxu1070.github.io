@@ -3,17 +3,17 @@ import { Image } from "astro:assets";
 
 // Shows a resized copy of an image in public/blog; link to `src` itself for the original.
 const originals = import.meta.glob("/public/blog/**/*.png", { eager: true, import: "default" });
-const { src, widths = [780, 960, 1200, 1440], ...attrs } = Astro.props;
+const { src, widths = [660, 780, 1080, 1320], ...attrs } = Astro.props;
 const image = originals[`/public${src}`];
 if (!image) throw new Error(`No image at public${src}`);
-const width = Math.min(image.width, 1920);
+const width = Math.min(image.width, 1440);
 ---
 
 <Image
   src={image}
   width={width}
   widths={[...widths.filter(w => w < width), width]}
-  sizes="(min-width: 1104px) 960px, (min-width: 1024px) calc(100vw - 144px), (min-width: 768px) calc(100vw - 112px), 100vw"
+  sizes="(min-width: 692px) 660px, calc(100vw - 32px)"
   quality={90}
   {...attrs}
 />
