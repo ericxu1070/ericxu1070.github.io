@@ -370,7 +370,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   z-index: 4;
   width: 360px;
   padding: 24px 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 20px;
   /* At rest only the margin exists, for the eye and for hit testing alike. */
   clip-path: inset(0 calc(360px - var(--hover)) 0 0);
@@ -401,7 +401,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     transform-origin: top;
   }
 
-  .post-title { max-width: 270px; padding: 0 0 2px 36px; font-size: 15px; font-weight: 600; color: var(--heading); text-wrap: balance; }
+  .post-title { max-width: 270px; padding: 0 0 2px 36px; font-size: 16px; font-weight: 600; color: var(--heading); text-wrap: balance; }
   .reading { order: -1; display: flex; gap: 0; padding: 0 0 12px 36px; }
   .post-title { order: -2; }
   @media (max-height: 640px), (max-width: 1239px) { .post-title { display: none; } }
@@ -476,7 +476,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   align-items: center;
   gap: 4px 12px;
   padding: 16px 12px 4px;
-  font-size: 13px;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -503,9 +503,9 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   max-width: calc(var(--text) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 24px var(--gutter) 64px;
-  font-size: 16px;
-  line-height: 1.6;
-  @media (min-width: 768px) { --gutter: 56px; padding-block: 48px 96px; font-size: 17px; line-height: 1.62; }
+  font-size: 18px;
+  line-height: 1.5;
+  @media (min-width: 768px) { --gutter: 56px; padding-block: 48px 96px; line-height: 1.55; }
   @media (min-width: 1024px) { --gutter: 72px; }
 
   h2 { margin-top: 56px; }
@@ -518,12 +518,12 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   li::marker { color: var(--muted); }
   img { max-width: 100%; height: auto; }
   pre { overflow-x: auto; font-size: 14px; line-height: 1.5; }
-  .label, .note, .byline .muted, figcaption, .tcap { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .label, .note, .byline .muted, figcaption, .tcap { font-size: 16px; line-height: 1.5; color: var(--muted); }
   .back a { position: relative; z-index: 5; } /* Stays in reach above the open contents. */
   .byline { margin-bottom: 12px; }
   .byline .meta { margin-top: 4px; }
   .refs ol { padding-left: 1.6em; }
-  .refs li { font-size: 14px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .refs li { font-size: 16px; line-height: 1.5; margin-bottom: 8px; overflow-wrap: anywhere; }
 
   .table-wrap { width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); }
   figure { margin: 36px 0 40px; }
@@ -571,13 +571,13 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     min-height: 48px;
     padding-inline: var(--edge);
     cursor: pointer;
-    font-size: 14px;
+    font-size: 16px;
     color: var(--link);
   }
   .remaining {
     margin-left: auto;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
@@ -623,7 +623,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .contents .post-links { position: relative; overflow-y: auto; }
   .contents .reading { padding-block: 10px; }
   &:has(> .contents:not([hidden])) :is(figure, h2, h3) { scroll-margin-top: 68px; }
-  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 14px; }
+  button { cursor: pointer; color: var(--link); font: inherit; background: transparent; border: none; padding: 0; min-height: var(--button); font-size: 16px; }
   --button: 36px;
   @media (pointer: coarse) { --button: 44px; }
   @media (hover: hover) {
@@ -646,7 +646,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
   .table-view .table-wrap { width: auto; max-height: calc(96dvh - 72px); margin: 0; }
   /* Never narrower than on the page, and wider in step with larger text. */
   .table-view table { min-width: var(--inline); }
-  @media (min-width: 1200px) { .table-view table { font-size: 16px; line-height: 22px; min-width: calc(var(--inline) * 16 / 14); } }
+  @media (min-width: 1200px) { .table-view table { font-size: 16px; line-height: 22px; min-width: calc(var(--inline) * 16 / 15); } }
   @media (max-width: 799px) { .table-view { max-width: 100%; padding-inline: 8px; } }
   @media (max-width: 730px) {
     .table-view { width: 100%; max-width: none; max-height: 100dvh; border-radius: 0; }
@@ -668,7 +668,7 @@ main:has(.post) { max-width: none; padding: 0; overflow-x: clip; }
     width: 100%;
     border-spacing: 0;
     border-block: 1.5px solid var(--heading);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 20px; /* Whole pixels, or the row rules land between them and vary in weight. */
     text-align: left;
   }

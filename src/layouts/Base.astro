@@ -1,6 +1,6 @@
 ---
 import PostContent from "../components/PostContent.astro";
-import inter from "../assets/fonts/inter.woff2?url";
+import stix from "../assets/fonts/stix.woff2?url";
 
 const { title = "Eric Xu", description } = Astro.props;
 const isPost = /^\/blog\/[^/]+\/?$/.test(Astro.url.pathname);
@@ -22,13 +22,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eric Xu, Scientific ML and Climate, with a Lorenz attractor" />
+    <meta property="og:image:alt" content="Eric Xu, Scientific Computing and Applied Mathematics at UC Santa Cruz, with a Lorenz attractor" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
-    <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={stix} crossorigin />
     {/* Prerender internal pages on hover or press, so navigation is instant where supported. */}
     <script is:inline type="speculationrules">
       {
@@ -147,56 +147,47 @@ const url = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
-  /* Inter 4 variable subsets from Google Fonts, served here to skip two extra connections. */
+  /* STIX Two Text variable subsets from Google Fonts, served here to skip two extra connections. */
   @font-face {
-    font-family: Inter;
-    font-weight: 100 900;
+    font-family: "STIX Two Text";
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter.woff2") format("woff2");
+    src: url("../assets/fonts/stix.woff2") format("woff2");
   }
   @font-face {
-    font-family: Inter;
+    font-family: "STIX Two Text";
     font-style: italic;
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter-italic.woff2") format("woff2");
+    src: url("../assets/fonts/stix-italic.woff2") format("woff2");
   }
   @font-face {
-    font-family: Inter;
-    font-weight: 100 900;
+    font-family: "STIX Two Text";
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter-greek.woff2") format("woff2");
+    src: url("../assets/fonts/stix-greek.woff2") format("woff2");
     unicode-range: U+0370-03FF;
   }
-  /* Arial scaled to Inter's metrics, so text keeps its place when Inter arrives. */
+  /* Times scaled to STIX's metrics, so text keeps its place when STIX arrives. */
   @font-face {
-    font-family: "Inter fallback";
-    src: local("Arial");
-    ascent-override: 90.96%;
-    descent-override: 22.65%;
-    line-gap-override: 0%;
-    size-adjust: 106.5%;
-    unicode-range: U+0-2FF, U+2000-206F;
-  }
-  @font-face {
-    font-family: "Inter fallback";
-    font-weight: 600 900;
-    src: local("Arial Bold"), local("Arial-BoldMT");
-    ascent-override: 96.11%;
-    descent-override: 23.93%;
-    line-gap-override: 0%;
-    size-adjust: 100.8%;
+    font-family: "STIX fallback";
+    src: local("Times New Roman");
+    ascent-override: 72.42%;
+    descent-override: 22.62%;
+    line-gap-override: 23.76%;
+    size-adjust: 105.23%;
     unicode-range: U+0-2FF, U+2000-206F;
   }
 
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#fdfdfb, #141414);
-    --ink: light-dark(#303337, #c6c6c6);
+    --bg: light-dark(#fff, #161616);
+    --ink: light-dark(#1c1c1c, #d0d0d0);
     --heading: light-dark(#151719, #fafafa);
     --subheading: light-dark(#202327, #e8e8e8);
     --muted: light-dark(#5f6670, #a2a2a2);
     --rule: light-dark(#dcdcd6, #464646);
-    --link: light-dark(#1a4fa0, #9cc3f5);
+    --link: light-dark(#0b3fb3, #9cc3f5);
     --link-visited: light-dark(#5b3a9a, #c4b2f0);
   }
 
@@ -207,7 +198,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     button:active { transform: scale(.97); transition-duration: 80ms; }
   }
   .tools button {
-    font: 400 14px Inter, "Inter fallback", system-ui, sans-serif;
+    font: 400 16px "STIX Two Text", "STIX fallback", Georgia, serif;
     cursor: pointer;
     color: var(--ink);
     border-radius: 20px;
@@ -291,14 +282,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: Inter, "Inter fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.55;
+    font-family: "STIX Two Text", "STIX fallback", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
   main {
-    max-width: 852px;
+    max-width: 780px;
     margin: 0 auto;
     padding: 48px 24px 64px;
   }
@@ -318,9 +309,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
 
   h1 {
-    font-size: clamp(30px, 4.2vw, 46px);
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-size: clamp(32px, 4.2vw, 38px);
+    font-weight: 500;
     line-height: 1.1;
     text-wrap: balance;
     margin: 0 0 20px;
@@ -329,7 +319,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
   h3 {
     font-size: 19px;
     font-weight: 600;
-    letter-spacing: -0.01em;
     line-height: 1.35;
     margin: 20px 0 6px;
   }
@@ -355,14 +344,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
 
   h2 {
-    font-size: 26px;
-    font-weight: 600;
-    letter-spacing: -0.018em;
+    font-size: 25px;
+    font-weight: 500;
     line-height: 1.2;
     margin: 0 0 14px;
   }
 
-  section { margin-top: 56px; }
+  section { margin-top: 44px; }
 
   p {
     margin: 0 0 12px;
@@ -397,7 +385,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   .meta > * + * { position: relative; }
   .meta > * + *::before { content: "·"; position: absolute; left: -.65em; }
 
-  main p.back { margin-bottom: 28px; font-size: 15px; }
+  main p.back { margin-bottom: 28px; font-size: 17px; }
   .back a { display: inline-flex; align-items: center; gap: 6px; }
 
   main > section > article img { display: block; width: 100%; height: auto; object-fit: contain; max-height: 158px; }
