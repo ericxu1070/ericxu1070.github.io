@@ -12,7 +12,7 @@ export const projects = [
     figure: { image: lorenz, plot: true, alt: "Lorenz-96 error for sliding-window and single-window 4D-Var. Sliding windows help most with 48 steps of noisy observations. Forecast errors converge at longer lead times." },
     paper: { before: "We re-implemented ", label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
     summary:
-      "in PyTorch from JAX and added noise to simulate observation errors. We used the port to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
+      " in PyTorch from JAX and added noise to simulate observation errors. We used the port to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     description:
       "We re-implemented Frerix et al. in PyTorch from JAX and added noise to simulate observation errors. We used the port to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     links: [
@@ -23,11 +23,11 @@ export const projects = [
     title: "Cross-Species Transfer Learning with DeepSEA",
     year: "2026",
     figure: { image: deep, plot: true, alt: "DeepSEA training curves on mouse data. Validation loss reaches its minimum at epoch 5 with transfer learning and epoch 12 from scratch." },
-    paper: { label: "DeepSEA", url: "https://pubmed.ncbi.nlm.nih.gov/26301843/" },
+    paper: { before: "We used transfer learning to fine-tune ", label: "DeepSEA", url: "https://pubmed.ncbi.nlm.nih.gov/26301843/" },
     summary:
-      "converged sooner on mouse ENCODE data when we started with weights learned from human DNA. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch.",
+      ", which was trained on human DNA, to predict chromatin features in mouse DNA using mouse ENCODE data. Transfer learning converged in fewer training steps than learning from scratch.",
     description:
-      "We fine-tuned DeepSEA on mouse ENCODE data using weights learned from human DNA. Validation loss reached its minimum at epoch 5 with fine-tuning and epoch 12 with training from scratch. Fine-tuning also beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865).",
+      "We used transfer learning to fine-tune DeepSEA, which was trained on human DNA, to predict chromatin features in mouse DNA using mouse ENCODE data. Transfer learning converged in fewer training steps than learning from scratch. Fine-tuning also beat training from scratch on 115 of 133 chromatin features (median AUROC 0.877 vs 0.865).",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/DeepSEA-Transfer-Learning" }],
   },
   {
