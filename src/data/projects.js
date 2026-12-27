@@ -35,9 +35,9 @@ export const projects = [
     year: "2026",
     figure: { image: council, alt: "Screenshot of Council of Sumer. Five advisors sit in a circle between the fields and the city homes, with the granary below them." },
     summary:
-      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions in the computer game Hamurabi differ between a single agent with one goal and several agents with different personalities. We split the goal into smaller ones, and the agents debate each other to get the most for their own part.",
+      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions differ between a single agent with one goal and several agents with the same goal broken into parts. The agents debate each other to get the most for their own part. We used the computer game Hamurabi as a simulator to test those decisions.",
     description:
-      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions in the computer game Hamurabi differ between a single agent with one goal and several agents with different personalities. We split the goal into smaller ones, and the agents debate each other to get the most for their own part.",
+      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions differ between a single agent with one goal and several agents with the same goal broken into parts. The agents debate each other to get the most for their own part. We used the computer game Hamurabi as a simulator to test those decisions.",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/council-of-sumer" }],
   },
 ];
