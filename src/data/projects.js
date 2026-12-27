@@ -12,9 +12,9 @@ export const projects = [
     figure: { image: lorenz, plot: true, alt: "Lorenz-96 error for sliding-window and single-window 4D-Var. Sliding windows help most with 48 steps of noisy observations. Forecast errors converge at longer lead times." },
     paper: { before: "We re-implemented ", label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
     summary:
-      "in PyTorch from the original JAX code. We used it to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
+      "in PyTorch from JAX and added noise to simulate observation errors. We used the port to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     description:
-      "We re-implemented Frerix et al. in PyTorch from the original JAX code. We used it to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
+      "We re-implemented Frerix et al. in PyTorch from JAX and added noise to simulate observation errors. We used the port to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     links: [
       { label: "Code", url: "https://github.com/ericxu1070/invobs-data-assimilation" },
     ],
