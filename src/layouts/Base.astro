@@ -1,7 +1,6 @@
 ---
-import Mascot from "../components/Mascot.astro";
 import PostContent from "../components/PostContent.astro";
-import inter from "../assets/fonts/inter.woff2?url";
+import stix from "../assets/fonts/stix.woff2?url";
 
 const { title = "Eric Xu", description } = Astro.props;
 const isPost = /^\/blog\/[^/]+\/?$/.test(Astro.url.pathname);
@@ -13,30 +12,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script is:inline>
-      const root = document.documentElement;
-      const system = matchMedia("(prefers-color-scheme: dark)");
-      function updateTheme() {
-        const active = root.style.colorScheme || (system.matches ? "dark" : "light");
-        root.dataset.theme = active;
-        document.querySelectorAll("#theme button").forEach(button => {
-          button.setAttribute("aria-pressed", String(button.value === active));
-        });
-      }
-      function restoreTheme() {
-        root.removeAttribute("data-animate");
-        try {
-          const theme = localStorage.getItem("theme");
-          root.style.colorScheme = theme === "light" || theme === "dark" ? theme : "";
-        } catch { /* Storage may be disabled. */ }
-        updateTheme();
-      }
-      restoreTheme();
-      window.addEventListener("pagereveal", restoreTheme);
-      window.addEventListener("pageshow", restoreTheme);
-      window.addEventListener("storage", restoreTheme);
-      system.addEventListener("change", updateTheme);
-    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -47,13 +22,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Eric Xu, Scientific ML and Climate, with a Lorenz attractor" />
+    <meta property="og:image:alt" content="Eric Xu, SciML and HPC, SciCAM @ UCSC, with a Lorenz attractor" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link id="mascot-icon" rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
-    <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={stix} crossorigin />
     {/* Prerender internal pages on hover or press, so navigation is instant where supported. */}
     <script is:inline type="speculationrules">
       {
@@ -71,29 +46,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
   </head>
 
   <body>
-    <div class="theme-anchor">
-      <div id="theme" role="group" aria-label="Color scheme">
-        <button type="button" value="light">Light</button>
-        <button type="button" value="dark">Dark</button>
-      </div>
-    </div>
-    <script is:inline>
-      updateTheme();
-      document.querySelectorAll("#theme button").forEach(button => {
-        button.onclick = () => {
-          root.setAttribute("data-animate", "");
-          root.style.colorScheme = button.value;
-          updateTheme();
-          try {
-            localStorage.setItem("theme", button.value);
-          } catch { /* The toggle still works on this page. */ }
-        };
-      });
-    </script>
     <main>
       {isPost ? <PostContent><slot /></PostContent> : <slot />}
     </main>
-    {!isPost && <Mascot />}
     <dialog id="viewer" aria-label="Image viewer">
       <div class="tools">
         <button id="zoom">Zoom in</button>
@@ -110,6 +65,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       let link: HTMLAnchorElement | undefined;
       let thumb: HTMLImageElement;
       let flight: Animation | undefined;
+      let byKeyboard = false;
 
       // x and y are the point to keep in place, as fractions of the image.
       function setZoom(expanded: boolean, x = 0.5, y = 0.5, clientX = innerWidth / 2, clientY = innerHeight / 2) {
@@ -152,6 +108,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         a.onclick = event => {
           if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
           event.preventDefault();
+          byKeyboard = event.detail === 0;
           if (link !== a) {
             flight?.cancel();
             if (link) thumb.style.visibility = "";
@@ -184,6 +141,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // The close event can arrive 100ms late.
       new MutationObserver(() => {
         if (viewer.open) return;
+        if (!byKeyboard) link?.blur(); // Closing puts focus, and its ring, back on the thumbnail.
         setZoom(false);
         fly(false);
       }).observe(viewer, { attributeFilter: ["open"] });
@@ -192,126 +150,85 @@ const url = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
-  /* Inter 4 variable subsets from Google Fonts, served here to skip two extra connections. */
+  /* STIX Two Text variable subsets from Google Fonts, served here to skip two extra connections. */
   @font-face {
-    font-family: Inter;
-    font-weight: 100 900;
+    font-family: "STIX Two Text";
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter.woff2") format("woff2");
+    src: url("../assets/fonts/stix.woff2") format("woff2");
   }
   @font-face {
-    font-family: Inter;
+    font-family: "STIX Two Text";
     font-style: italic;
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter-italic.woff2") format("woff2");
+    src: url("../assets/fonts/stix-italic.woff2") format("woff2");
   }
   @font-face {
-    font-family: Inter;
-    font-weight: 100 900;
+    font-family: "STIX Two Text";
+    font-weight: 400 700;
     font-display: swap;
-    src: url("../assets/fonts/inter-greek.woff2") format("woff2");
+    src: url("../assets/fonts/stix-greek.woff2") format("woff2");
     unicode-range: U+0370-03FF;
   }
-  /* Arial scaled to Inter's metrics, so text keeps its place when Inter arrives. */
+  /* Times scaled to STIX's metrics, so text keeps its place when STIX arrives. */
   @font-face {
-    font-family: "Inter fallback";
-    src: local("Arial");
-    ascent-override: 90.96%;
-    descent-override: 22.65%;
-    line-gap-override: 0%;
-    size-adjust: 106.5%;
-    unicode-range: U+0-2FF, U+2000-206F;
-  }
-  @font-face {
-    font-family: "Inter fallback";
-    font-weight: 600 900;
-    src: local("Arial Bold"), local("Arial-BoldMT");
-    ascent-override: 96.11%;
-    descent-override: 23.93%;
-    line-gap-override: 0%;
-    size-adjust: 100.8%;
+    font-family: "STIX fallback";
+    src: local("Times New Roman");
+    ascent-override: 72.42%;
+    descent-override: 22.62%;
+    line-gap-override: 23.76%;
+    size-adjust: 105.23%;
     unicode-range: U+0-2FF, U+2000-206F;
   }
 
   :root {
     color-scheme: light dark;
-    --bg: light-dark(#fdfdfb, #141414);
-    --ink: light-dark(#303337, #c6c6c6);
+    --bg: light-dark(#fff, #161616);
+    --ink: light-dark(#1c1c1c, #d0d0d0);
     --heading: light-dark(#151719, #fafafa);
     --subheading: light-dark(#202327, #e8e8e8);
     --muted: light-dark(#5f6670, #a2a2a2);
     --rule: light-dark(#dcdcd6, #464646);
-    --link: light-dark(#1a4fa0, #9cc3f5);
+    --link: light-dark(#0b3fb3, #9cc3f5);
     --link-visited: light-dark(#5b3a9a, #c4b2f0);
   }
 
   h1, h2 { color: var(--heading); }
   h3, strong { color: var(--subheading); }
-  .theme-anchor {
-    position: absolute;
-    z-index: 1;
-    top: 12px;
-    right: 16px;
-  }
-  #theme {
-    position: relative;
-    display: flex;
-    padding: 4px;
-    border-radius: 24px;
-    background: light-dark(#ededeb, #292929);
-  }
-  #theme::before {
-    content: "";
-    position: absolute;
-    width: 64px;
-    inset: 4px auto 4px 4px;
-    border-radius: inherit;
-    background: light-dark(white, #555);
-  }
-  [data-theme="dark"] #theme::before { transform: translateX(64px); }
   @media (prefers-reduced-motion: no-preference) {
-    [data-animate] #theme::before { transition: transform 160ms cubic-bezier(.2, 0, 0, 1); }
     button { transition: transform 180ms ease-out; }
     button:active { transform: scale(.97); transition-duration: 80ms; }
   }
-  #theme button, .tools button {
-    font: 400 14px Inter, "Inter fallback", system-ui, sans-serif;
+  .tools button {
+    font: 400 16px "STIX Two Text", "STIX fallback", Georgia, serif;
     cursor: pointer;
     color: var(--ink);
     border-radius: 20px;
   }
-  #theme button {
-    position: relative;
-    width: 64px;
-    height: 32px;
-    border: 0;
-    background: transparent;
-  }
-  #theme button[aria-pressed="true"] { font-weight: 600; color: var(--heading); }
   .tools button {
     border: 1px solid var(--rule);
     background: var(--bg);
     padding: 8px 16px;
   }
-  @media (max-width: 1120px) {
-    /* Only the home page has something in that corner. */
-    body:has(.portrait) .theme-anchor { position: relative; top: auto; right: auto; width: fit-content; margin: 12px 16px 0 auto; }
-  }
   @media (pointer: coarse) {
-    #theme button, .tools button { min-height: 44px; }
+    .tools button { min-height: 44px; }
   }
   @media (hover: hover) {
-    #theme button:hover { color: var(--heading); }
     .tools button:hover { border-color: var(--link); }
   }
   :is(a, button, summary):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
   /* Transform the plotted values and their color keys together, including in the viewer. */
-  [data-theme="dark"] :is(img[data-plot], figure img:not([data-photo])) {
-    filter: invert(1) hue-rotate(180deg) saturate(1.3) contrast(0.84);
+  @media (prefers-color-scheme: dark) {
+    :is(img[data-plot], figure img:not([data-photo])) {
+      filter: invert(1) hue-rotate(180deg) saturate(1.3) contrast(0.84);
+    }
   }
 
   /* Drops the white box around plots, so they sit on the page. */
-  [data-theme="light"] main :is(img[data-plot], figure img:not([data-photo])) { mix-blend-mode: multiply; }
+  @media (prefers-color-scheme: light) {
+    main :is(img[data-plot], figure img:not([data-photo])) { mix-blend-mode: multiply; }
+  }
 
   main a:has(> img) { display: block; }
   main a[aria-haspopup="dialog"] { cursor: zoom-in; }
@@ -368,14 +285,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: Inter, "Inter fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.55;
+    font-family: "STIX Two Text", "STIX fallback", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
   main {
-    max-width: 852px;
+    max-width: 780px;
     margin: 0 auto;
     padding: 48px 24px 64px;
   }
@@ -395,9 +312,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
 
   h1 {
-    font-size: clamp(30px, 4.2vw, 46px);
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-size: clamp(32px, 4.2vw, 38px);
+    font-weight: 500;
     line-height: 1.1;
     text-wrap: balance;
     margin: 0 0 20px;
@@ -406,7 +322,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
   h3 {
     font-size: 19px;
     font-weight: 600;
-    letter-spacing: -0.01em;
     line-height: 1.35;
     margin: 20px 0 6px;
   }
@@ -432,14 +347,13 @@ const url = new URL(Astro.url.pathname, Astro.site);
   }
 
   h2 {
-    font-size: 26px;
-    font-weight: 600;
-    letter-spacing: -0.018em;
+    font-size: 25px;
+    font-weight: 500;
     line-height: 1.2;
     margin: 0 0 14px;
   }
 
-  section { margin-top: 56px; }
+  section { margin-top: 44px; }
 
   p {
     margin: 0 0 12px;
@@ -474,7 +388,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   .meta > * + * { position: relative; }
   .meta > * + *::before { content: "·"; position: absolute; left: -.65em; }
 
-  main p.back { margin-bottom: 28px; font-size: 15px; }
+  main p.back { margin-bottom: 28px; font-size: 17px; }
   .back a { display: inline-flex; align-items: center; gap: 6px; }
 
   main > section > article img { display: block; width: 100%; height: auto; object-fit: contain; max-height: 158px; }
