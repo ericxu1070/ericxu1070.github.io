@@ -65,6 +65,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       let link: HTMLAnchorElement | undefined;
       let thumb: HTMLImageElement;
       let flight: Animation | undefined;
+      let byKeyboard = false;
 
       // x and y are the point to keep in place, as fractions of the image.
       function setZoom(expanded: boolean, x = 0.5, y = 0.5, clientX = innerWidth / 2, clientY = innerHeight / 2) {
@@ -107,6 +108,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         a.onclick = event => {
           if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
           event.preventDefault();
+          byKeyboard = event.detail === 0;
           if (link !== a) {
             flight?.cancel();
             if (link) thumb.style.visibility = "";
@@ -139,6 +141,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       // The close event can arrive 100ms late.
       new MutationObserver(() => {
         if (viewer.open) return;
+        if (!byKeyboard) link?.blur(); // Closing puts focus, and its ring, back on the thumbnail.
         setZoom(false);
         fly(false);
       }).observe(viewer, { attributeFilter: ["open"] });
