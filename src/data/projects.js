@@ -35,9 +35,9 @@ export const projects = [
     year: "2026",
     figure: { image: council, alt: "Screenshot of Council of Sumer. Five advisors sit in a circle between the fields and the city homes, with the granary below them." },
     summary:
-      "Five AI advisors with competing goals debate and vote on how to run a city in Hamurabi, a 1968 computer game. I co-wrote the debate engine and the benchmark at a hackathon with a team of four. On average, 27% fewer people starved per game under the council than under a single model.",
+      "A hackathon project with a team of four. It was an experiment to see how one AI agent's decisions differ from those of several agents with different personalities. Five advisors debate and vote on how to run a city in Hamurabi, a 1968 computer game. I co-wrote the voting system and the benchmark. On average, 27% fewer people starved per game under the council than under a single model.",
     description:
-      "A council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the deliberation engine and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
+      "A hackathon experiment to see how one LLM agent's decisions differ from those of several agents with different personalities. It is a council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the voting system and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/council-of-sumer" }],
   },
 ];
