@@ -10,11 +10,11 @@ export const projects = [
     title: "4D-Var Data Assimilation with a Learned Inverse Operator",
     year: "2026",
     figure: { image: lorenz, plot: true, alt: "Lorenz-96 error for sliding-window and single-window 4D-Var. Sliding windows help most with 48 steps of noisy observations. Forecast errors converge at longer lead times." },
-    paper: { label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
+    paper: { before: "We re-implemented ", label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
     summary:
-      "(ICML 2021) trained a model to estimate a system's initial state from observations. I learned data assimilation by rebuilding their method with four teammates, and I wrote most of our PyTorch port of their JAX code. I also studied how gradients blow up over long assimilation windows and ran our sliding-window tests. On Lorenz-96, carrying estimates from one window to the next helped most with a long history of noisy observations. The gain faded at longer forecast lead times.",
+      "in PyTorch from the original JAX code. We used it to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     description:
-      "AM 170B capstone, team of 5. Frerix et al. (ICML 2021) learn an inverse observation operator to make 4D-Var easier to optimize. I wrote most of our PyTorch port of their JAX code and reproduced the Lorenz-96 results. We then extended the paper with the full 4D-Var cost, noisy observations, and sliding-window cycling; I studied gradient blow-up over long assimilation windows and ran the sliding-window experiments on Lorenz-96 and 2D Kolmogorov flow. On Lorenz-96, carrying estimates forward reduced analysis error most clearly with noisy observations and longer histories. The advantage faded at longer forecast horizons.",
+      "We re-implemented Frerix et al. in PyTorch from the original JAX code. We used it to study how gradients blow up over long assimilation windows on Lorenz-96. To mitigate this, we extended the paper with sliding windows, which we tested on both Lorenz-96 and 2D Kolmogorov flow.",
     links: [
       { label: "Code", url: "https://github.com/ericxu1070/invobs-data-assimilation" },
     ],
