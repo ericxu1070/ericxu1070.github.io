@@ -1,6 +1,6 @@
 import lorenz from "../assets/lorenz.png";
 import deep from "../assets/deep.png";
-import council from "../assets/council.png";
+import council from "../assets/council.jpg";
 
 // Public projects only (every link must open for a logged-out visitor). The S2S research code is a
 // private lab repo, so that work lives under Research on the home page, not here.
@@ -33,7 +33,7 @@ export const projects = [
   {
     title: "Council of Sumer",
     year: "2026",
-    figure: { image: council, alt: "Screenshot of Council of Sumer. Five advisors sit in a circle between the fields and the city homes, with the granary below them." },
+    figure: { image: council, alt: "Screenshot of a debate in Council of Sumer. Five advisors sit in a circle between the fields and the city homes. Geme-Utu the Merchant answers Nin-nam the Provider about how much grain to give out, with two competing plans above and the transcript at the right." },
     summary:
       "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions differ between a single agent with one goal and several agents with the same goal broken into parts. The agents debate each other to get the most for their own part. We used the computer game Hamurabi as a simulator to test those decisions.",
     description:
