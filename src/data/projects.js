@@ -35,9 +35,9 @@ export const projects = [
     year: "2026",
     figure: { image: council, alt: "Screenshot of Council of Sumer. Five advisors sit in a circle between the fields and the city homes, with the granary below them." },
     summary:
-      "A hackathon project with a team of four. It was an experiment to see how one AI agent's decisions differ from those of several agents with different personalities. Five advisors debate and vote on how to run a city in Hamurabi, a 1968 computer game. I co-wrote the voting system and the benchmark. On average, 27% fewer people starved per game under the council than under a single model.",
+      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions in the computer game Hamurabi differ between a single agent with one goal and several agents with different personalities. We split the goal into smaller ones, and the agents debate each other to get the most for their own part.",
     description:
-      "A hackathon experiment to see how one LLM agent's decisions differ from those of several agents with different personalities. It is a council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the voting system and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
+      "A hackathon project using an agent-to-agent messaging framework. We wanted to see how decisions in the computer game Hamurabi differ between a single agent with one goal and several agents with different personalities. We split the goal into smaller ones, and the agents debate each other to get the most for their own part.",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/council-of-sumer" }],
   },
 ];
