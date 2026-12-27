@@ -44,7 +44,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     <div>
       <div class="name"><h1>Eric Xu</h1></div>
       <p>Machine learning for weather and climate, and <span class="nowrap">high-performance</span> computing.</p>
-      <p>I'm an M.S. student in Scientific Computing and Applied Mathematics at UC Santa Cruz (expected June 2027). I work with my advisor, Prof.&nbsp;Ashesh Chattopadhyay, in the TACS Lab.</p>
+      <p>I'm an M.S. student in Scientific Computing and Applied Mathematics at UC Santa Cruz (expected June 2027). I work with Ashesh Chattopadhyay in the TACS Lab.</p>
       <p>At Vayuh.ai, I work part time using machine learning to forecast extreme weather.</p>
       <nav aria-label="Documents and profiles">
         <a target="_blank" rel="noopener" href="/resume.pdf">Resume</a>
@@ -126,7 +126,7 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     <p><strong>M.S. in Scientific Computing and Applied Mathematics</strong><br />
       UC Santa Cruz, expected June 2027. Plan&nbsp;I thesis with Ashesh Chattopadhyay.</p>
     <p><strong>B.S. in Applied Mathematics</strong><br />
-      UC Santa Cruz, 2024–2026. Highest Honors in the Major. GPA&nbsp;3.77/4.00. Dean's Honors for four quarters.</p>
+      UC Santa Cruz, 2024 to 2026. Highest Honors in the Major. GPA&nbsp;3.77/4.00. Dean's Honors for four quarters.</p>
   </section>
 
   <section class="split">
@@ -192,33 +192,17 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    margin-top: 18px;
+    gap: 0 20px;
+    margin-top: 14px;
   }
 
   nav a {
-    padding: 0 10px;
     line-height: 36px;
-    border-radius: 8px;
     color: var(--link);
-    text-decoration: none;
-    transition: transform 180ms ease-out, background-color 150ms;
-  }
-
-  nav a[href$=".pdf"] {
-    border: 1px solid var(--rule);
-    color: var(--ink);
-    padding-inline: 14px;
-    margin-right: 4px;
   }
 
   @media (hover: hover) {
-    nav a:hover { background: color-mix(in srgb, var(--link) 9%, var(--bg)); }
     summary:hover { text-decoration: underline; }
-  }
-  nav a:active { background: color-mix(in srgb, var(--link) 16%, var(--bg)); }
-  @media (prefers-reduced-motion: no-preference) {
-    nav a:active { transform: scale(0.97); transition-duration: 80ms; }
   }
 
   h3 { margin: 0 0 8px; }
@@ -256,11 +240,6 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; margin: 0; }
     header:has(.portrait) .name { margin-right: 96px; }
     h1 { line-height: 80px; margin: 0; }
-    nav a, nav a[href$=".pdf"] { padding-inline: 7px; margin: 0; font-size: 14px; }
-  }
-
-  @media (max-width: 359px) {
-    nav a, nav a[href$=".pdf"] { padding-inline: 4px; }
   }
 
   @media (pointer: coarse) {

@@ -12,7 +12,7 @@ export const projects = [
     figure: { image: lorenz, plot: true, alt: "Lorenz-96 error for sliding-window and single-window 4D-Var. Sliding windows help most with 48 steps of noisy observations. Forecast errors converge at longer lead times." },
     paper: { label: "Frerix et al.", url: "https://arxiv.org/abs/2102.11192" },
     summary:
-      "(ICML 2021) trained a model to estimate a system's initial state from observations. We reproduced their Lorenz-96 results in a PyTorch port of their JAX code, then added a background term to the 4D-Var cost and tested sliding windows. On Lorenz-96, carrying estimates between windows reduced state estimation error most clearly with a long history of noisy observations. Short-term forecasts improved, but the advantage faded at longer lead times.",
+      "(ICML 2021) trained a model to estimate a system's initial state from observations. I learned data assimilation by rebuilding their method with four teammates, and I wrote most of our PyTorch port of their JAX code. I also studied how gradients blow up over long assimilation windows and ran our sliding-window tests. On Lorenz-96, carrying estimates from one window to the next helped most with a long history of noisy observations. The gain faded at longer forecast lead times.",
     description:
       "AM 170B capstone, team of 5. Frerix et al. (ICML 2021) learn an inverse observation operator to make 4D-Var easier to optimize. I wrote most of our PyTorch port of their JAX code and reproduced the Lorenz-96 results. We then extended the paper with the full 4D-Var cost, noisy observations, and sliding-window cycling; I studied gradient blow-up over long assimilation windows and ran the sliding-window experiments on Lorenz-96 and 2D Kolmogorov flow. On Lorenz-96, carrying estimates forward reduced analysis error most clearly with noisy observations and longer histories. The advantage faded at longer forecast horizons.",
     links: [
@@ -33,9 +33,9 @@ export const projects = [
   {
     title: "Council of Sumer",
     year: "2026",
-    figure: { image: council, alt: "Council of Sumer benchmark comparing five advisors with a single model" },
+    figure: { image: council, alt: "Screenshot of Council of Sumer. Five advisors sit in a circle between the fields and the city homes, with the granary below them." },
     summary:
-      "Five AI advisors with competing priorities debate and vote on how to run a city in Hamurabi. During benchmarking, 27% fewer people starved per game on average under the council than under a single model.",
+      "Five AI advisors with competing goals debate and vote on how to run a city in Hamurabi, a 1968 computer game. I co-wrote the debate engine and the benchmark at a hackathon with a team of four. On average, 27% fewer people starved per game under the council than under a single model.",
     description:
       "A council of five LLM agents with conflicting goals, built at the UCSC AI Hackathon @ SF Tech Week (team of 4). The agents run as separate processes, debate over AGNTCY SLIM, and vote on each year's plan in the 1968 city-management game Hamurabi, with runoffs and a human tie-break on deadlock. I co-wrote the deliberation engine and the benchmark; over 16 seeded games, the council survived 11 of 15 scored reigns, against 9 of 16 for a single LLM, and starved 27% fewer people.",
     links: [{ label: "Code", url: "https://github.com/ericxu1070/council-of-sumer" }],
