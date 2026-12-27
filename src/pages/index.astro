@@ -176,8 +176,9 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
     gap: 40px;
   }
 
-  .portrait { position: relative; width: 204px; margin-top: 12px; }
-  .portrait a { display: block; overflow: hidden; }
+  .portrait { position: relative; width: 204px; margin: 12px 6px 0 0; }
+  .portrait a { display: block; overflow: hidden; box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--link); }
+  .portrait a:focus-visible { outline-offset: 9px; }
   .portrait a img { display: block; width: 100%; height: auto; transform: translate(-2%, -7%) scale(1.15); }
   p { text-wrap: pretty; }
   header p { margin-bottom: 10px; }
@@ -223,8 +224,8 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
 
   @media (max-width: 730px) {
     header { display: block; position: relative; }
-    .portrait { position: absolute; right: 0; top: 0; width: 80px; height: 80px; margin: 0; }
-    header:has(.portrait) .name { margin-right: 96px; }
+    .portrait { position: absolute; right: 6px; top: -10px; width: 80px; height: 80px; margin: 0; }
+    header:has(.portrait) .name { margin-right: 102px; }
     h1 { line-height: 80px; margin: 0; }
   }
 
