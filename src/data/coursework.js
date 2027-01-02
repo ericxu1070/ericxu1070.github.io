@@ -9,7 +9,7 @@ export const coursework = [
       ["AM 129", "Scientific Computing"],
       ["AM 147", "Computational Methods"],
       ["AM 170A/B", "Mathematical Modeling I-II"],
-      ["AM 213A", "Numerical Linear Algebra", "graduate, in progress"],
+      ["AM 213A", "Numerical Linear Algebra", "graduate"],
       ["AM 224", "Applied Dynamical Systems", "graduate"],
       ["CSE 16", "Applied Discrete Mathematics"],
     ],
@@ -30,5 +30,9 @@ export const coursework = [
       ["AM 261", "Scientific Machine Learning", "graduate"],
       ["CSE 12", "Computer Systems and Assembly"],
     ],
+  },
+  {
+    group: "Teaching",
+    courses: [["AM 200", "Teaching in Applied Mathematics", "graduate"]],
   },
 ];
