@@ -67,16 +67,14 @@ const website = { "@context": "https://schema.org", "@type": "WebSite", name: "E
       <h3><a href="/blog/aires/">AI+RES: sampling subseasonal weather extremes with an AI weather model</a></h3>
       <p class="muted">With Moein Darman and Ashesh&nbsp;Chattopadhyay
         <span class="meta"><span>Working paper, November 2026</span> <span>Not peer reviewed</span></span></p>
-      <p>We tested FourCastNet 3 on seven past heat waves and cold outbreaks. For each event, we ran two forecasts three weeks in advance, one with direct sampling and one with <a class="nowrap" target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.27066">rare-event sampling</a>.</p>
+      <p>Testing AI+RES (<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2510.27066">Lancelin et al., PRL 2026</a>) at subseasonal to seasonal lead times using AI weather models and rare-event sampling.</p>
       <figure>
         <a href="/blog/aires/maps.png">
           <Plot data-plot src="/blog/aires/maps.png" widths={[720, 1080]} sizes="(min-width: 768px) 720px, (min-width: 731px) calc(100vw - 48px), calc(100vw - 32px)" loading="eager" alt="Full-size temperature anomaly maps comparing ERA5, two AI+RES averages and the direct ensemble for the Pacific Northwest heat dome and Winter Storm Elliott" />
         </a>
         <figcaption>Temperature anomalies during the 2021 Pacific Northwest heat dome (top) and Winter Storm Elliott in 2022 (bottom). Boxes mark the target regions.</figcaption>
       </figure>
-      <p>Across the seven events, 28 to 50 of 64 AI+RES simulations reached the observed temperature anomaly, compared with 0 to 5 of 64 direct simulations. In a separate test of 258 mostly ordinary weeks, AI+RES raised more false alarms.</p>
-
-      <p>At TACS, we run these forecasts on H100 GPUs and NCAR Derecho and check them against ERA5 reanalysis.</p>
+      <p>Across seven past heat waves and cold outbreaks forecast three weeks ahead, 28 to 50 of 64 AI+RES simulations reached the observed temperature anomaly, compared with 0 to 5 of 64 direct simulations. In a separate test of 258 mostly ordinary weeks, AI+RES raised more false alarms.</p>
     </div>
 
     <h3>Vayuh.ai</h3>
